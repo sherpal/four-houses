@@ -1,0 +1,23 @@
+target
+.vscode
+.bsp
+.idea
+
+.DS_Store
+
+.bloop
+.metals
+project/metals.sbt
+project/project
+
+**/node_modules
+frontend/dist
+
+log
+logs
+
+# local overrides of frontend/.env
+*.local
+
+# the dev server of the frontend, for Claude Code (with nvm)
+.claude/launch.json

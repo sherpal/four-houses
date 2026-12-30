@@ -1,0 +1,68 @@
+# Four Houses Cup
+
+The children earn points for their houses by doing their chores (a small wink at Harry Potter's
+House Cup), in a web app written in Scala (with [Scala.js](https://www.scala-js.org),
+[Laminar](https://laminar.dev) and [UI5's web components](https://sherpal.github.io/laminar-ui5-demo/)),
+in French, served by GitHub Pages. The points are kept in a Google spreadsheet, used as a personal
+database.
+
+For now, it is a proof of concept of the spreadsheet: once signed in with Google, the app creates a
+spreadsheet ("La Coupe des Quatre Maisons"), or uses one that the user already has (its URL
+pasted), and shows the points of the houses of its sheet `Maisons` (`Maison`, `Points`, after a
+header row), with buttons to give or take points, written to the spreadsheet at once. The
+spreadsheet's id is kept in the browser's local storage.
+
+## Run locally
+
+You need sbt, and Node.js 22.12 or later (see `.nvmrc`). Once the Google client is set up (see
+below), link the Scala code, again at each change:
+
+```bash
+sbt ~frontend/fastLinkJS
+```
+
+and, in another terminal, start Vite:
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+The app is at http://localhost:3000/FourHousesCup/. To build it as GitHub Pages serves it (in
+`frontend/dist`): `sbt buildFrontend`.
+
+## Google Sheets
+
+The app reads and writes the spreadsheet as the user, through the Google Sheets API (free), from
+the browser: Google's page, in a popup, gives it an access token, valid an hour (then the user
+signs in again, in a click). It needs an OAuth client of type "Web application", once:
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project (or reuse
+   Wheel of Fun's), and enable the **Google Sheets API** for it (APIs & Services > Library).
+2. In **Google Auth Platform**, configure the consent screen: the "External" audience, any app
+   name, your email, and add the Google accounts that will use the app as **test users**
+   (Audience). The app stays in "Testing": Google warns that it has not verified the app (continue).
+3. In **Clients**, create a client of type **Web application**, with these **Authorized JavaScript
+   origins** (no redirect URI):
+   * `http://localhost:3000` (`npm run dev`);
+   * `https://<your GitHub user>.github.io` (GitHub Pages).
+
+   Google may take a few minutes to know them.
+4. Put its **client ID** (`….apps.googleusercontent.com`) in `frontend/.env`
+   (`VITE_GOOGLE_CLIENT_ID=…`), and restart Vite. The client ID is not a secret (anyone can read it
+   in the page): commit it, GitHub Pages' build needs it. The app does not use the client's secret.
+
+## GitHub Pages
+
+`.github/workflows/deploy-github-pages.yml` builds the app and deploys it at each push on `main`,
+at `https://<your GitHub user>.github.io/FourHousesCup/` (the path is Vite's `base`, in
+`frontend/vite.config.js`: change it if the repository has another name). In the repository's
+settings, Pages must be built by "GitHub Actions".
+
+## Sub-projects
+
+* `frontend`: the app, in the browser (Laminar and UI5's web components), packaged by Vite;
+* `shared`: code that does not depend on the browser (cross-compiled for the JVM too, e.g. to test
+  it there): the houses' points in the spreadsheet (`models`), and the texts of the UI
+  (`services.i18n`).
+
+The Google Sheets client comes from Wheel of Fun.
