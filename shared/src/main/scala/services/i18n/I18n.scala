@@ -1,5 +1,7 @@
 package services.i18n
 
+import models.{ActionKind, Frequency, Profile}
+
 /** The texts of the UI, in one language (one implementation per language: only French, for now).
   */
 trait I18n {
@@ -23,6 +25,24 @@ trait I18n {
   def retry: String
   def reload: String
   def somethingFailed(reason: String): String
+  def cancel: String
+  def save: String
+  def edit: String
+
+  /** (In French, "actif" or "active", agreeing with a `feminine` noun.) */
+  def active(feminine: Boolean): String
+  def inactive(feminine: Boolean): String
+  def everyone: String
+  def nameRequired: String
+  def positivePoints: String
+  def home: String
+  def settings: String
+
+  /** "12 points" */
+  def pointsCount(count: Int): String
+
+  /** "+10" or "−5" */
+  def signedPoints(points: Int): String
 
   // --- The spreadsheet ---
 
@@ -36,16 +56,88 @@ trait I18n {
   def openSpreadsheet: String
   def changeSpreadsheet: String
 
-  // --- The houses ---
+  /** A sheet of the spreadsheet has the name of one of the app, but other headers. */
+  def notOurSpreadsheet(sheet: String): String
 
-  def housesSheet: String
-  def houseHeader: String
-  def pointsHeader: String
-  def defaultHouses: List[String]
-  def noHouses(sheet: String): String
+  // --- The home page ---
 
-  /** "12 points" */
-  def points(count: Int): String
+  def noSeason: String
+  def daysLeft(days: Int): String
+
+  // --- The parents' area ---
+
+  def parentArea: String
+  def typePin: String
+  def trustDevice: String
+  def unlock: String
+  def wrongPin: String
+
+  // --- The settings ---
+
+  def housesTab: String
+  def membersTab: String
+  def actionsTab: String
+  def rewardsTab: String
+  def rulesTab: String
+
+  def addHouse: String
+  def houseName: String
+  def crest: String
+  def mainColour: String
+  def secondColour: String
+  def mascot: String
+  def motto: String
+
+  def addMember: String
+  def firstName: String
+  def avatar: String
+  def house: String
+  def noHouse: String
+  def profileLabel: String
+  def profile(profile: Profile): String
+  def birthDate: String
+  def individualRewards: String
+
+  def addAction: String
+  def actionLabel: String
+  def pictogram: String
+  def category: String
+  def actionKindLabel: String
+  def actionKind(kind: ActionKind): String
+  def points: String
+  def description: String
+  def membersWhoCan: String
+  def maxFrequency: String
+  def frequency(frequency: Option[Frequency]): String
+
+  def addReward: String
+  def rewardName: String
+  def illustration: String
+  def threshold: String
+  def rewardFor: String
+  def renewable: String
+  def available: String
+  def unavailable: String
+  def renewableEachSeason: String
+  def onlyOnce: String
+
+  def rules: String
+  def spreadsheet: String
+  def removalsCountForHouse: String
+  def negativeScores: String
+  def parentalPin: String
+  def pinSet: String
+  def noPin: String
+  def setPin: String
+  def changePin: String
+  def removePin: String
+  def lockNow: String
+  def pinExplanation: String
+  def newPin: String
+  def confirmPin: String
+  def pinFormat: String
+  def pinsDiffer: String
+
 }
 
 object I18n {

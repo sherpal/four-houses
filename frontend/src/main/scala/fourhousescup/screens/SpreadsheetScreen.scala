@@ -8,16 +8,17 @@ import be.doeraene.webcomponents.ui5.configkeys.{ButtonDesign, IconName}
 import com.raquo.laminar.api.L.*
 
 import fourhousescup.google.{GoogleAuth, GoogleSheets}
-import fourhousescup.storage.HousesStore
+import fourhousescup.Clock
+import fourhousescup.storage.Database
 import models.SpreadsheetId
 import services.i18n.I18n
 
-/** The choice of the spreadsheet: a new one, or one of the user (its URL pasted). Gives its store
-  * to `chosen`.
+/** The choice of the spreadsheet: a new one (see [[Database.create]]), or one of the user (its URL
+  * pasted, made ready by the [[MainScreen]]). Gives its id to `chosen`.
   */
 object SpreadsheetScreen {
 
-  def apply(sheets: GoogleSheets, chosen: Observer[HousesStore])(using
+  def apply(sheets: GoogleSheets, chosen: Observer[String])(using
       ExecutionContext
   ): HtmlElement = {
     val i18n  = I18n.current
@@ -25,13 +26,13 @@ object SpreadsheetScreen {
     val error = Var(Option.empty[String])
     val busy  = Var(false)
 
-    def run(task: => Future[HousesStore]): Unit = {
+    def run(task: => Future[String]): Unit = {
       busy.set(true)
       error.set(None)
       task.onComplete { result =>
         busy.set(false)
         result match {
-          case Success(store) => chosen.onNext(store)
+          case Success(id) => chosen.onNext(id)
           // (the App goes back to the sign-in)
           case Failure(_: GoogleAuth.NotSignedIn) => ()
           case Failure(failure) => error.set(Some(i18n.somethingFailed(failure.getMessage)))
@@ -54,7 +55,7 @@ object SpreadsheetScreen {
               _.icon := IconName.add,
               _.disabled <-- busy.signal,
               i18n.createSpreadsheet,
-              _.events.onClick --> (_ => run(HousesStore.create(sheets)))
+              _.events.onClick --> (_ => run(Database.create(sheets, Clock.today())))
             )
           ),
           Label(i18n.orUseExistingSpreadsheet),
@@ -70,7 +71,7 @@ object SpreadsheetScreen {
               i18n.useSpreadsheet,
               _.events.onClick --> { _ =>
                 SpreadsheetId.parse(url.now()) match {
-                  case Some(id) => run(HousesStore.existing(sheets, id))
+                  case Some(id) => chosen.onNext(id)
                   case None => error.set(Some(i18n.notASpreadsheetUrl))
                 }
               }

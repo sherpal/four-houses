@@ -15,7 +15,7 @@ import fourhousescup.http.{Header, HttpClient, HttpError, Url}
   * signed in user ([[GoogleAuth]]).
   *
   * A spreadsheet is given by its id (in its URL: docs.google.com/spreadsheets/d/<id>/edit), and
-  * cells by a range in A1 notation, e.g. "Maisons!A2:B" (columns A to B of the sheet "Maisons",
+  * cells by a range in A1 notation, e.g. "'Maisons'!A2:B" (columns A to B of the sheet "Maisons",
   * from its second row). The cells are read as they are shown (formatted), and written as they are
   * given ([[GoogleSheets.Input.Raw]]: Google does not turn "12" into a number, nor "=A1" into a
   * formula) or as if the user typed them ([[GoogleSheets.Input.UserEntered]]), so they are strings
@@ -69,17 +69,19 @@ final class GoogleSheets(auth: GoogleAuth)(using ExecutionContext) {
       )
     )
 
-  /** Adds a sheet (a tab) to the spreadsheet. */
-  def addSheet(spreadsheetId: String, title: String): Future[Unit] =
+  /** Adds sheets (tabs) to the spreadsheet. */
+  def addSheets(spreadsheetId: String, titles: List[String]): Future[Unit] =
     authorized(headers =>
       http
         .send[Json, Json](
           "POST",
           Url(Routes.batchUpdate, spreadsheetId),
           Json.obj(
-            "requests" -> Json.arr(
-              Json.obj("addSheet" -> Json.obj("properties" -> Json.obj("title" -> title.asJson)))
-            )
+            "requests" -> titles
+              .map(title =>
+                Json.obj("addSheet" -> Json.obj("properties" -> Json.obj("title" -> title.asJson)))
+              )
+              .asJson
           ),
           headers
         )

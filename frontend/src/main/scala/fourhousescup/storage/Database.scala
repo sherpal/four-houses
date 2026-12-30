@@ -1,0 +1,149 @@
+package fourhousescup.storage
+
+import java.time.LocalDate
+
+import scala.concurrent.{ExecutionContext, Future}
+
+import fourhousescup.google.GoogleSheets
+import models.sheets.{Table, Tables}
+import models.{Defaults, Family, Settings}
+import services.i18n.I18n
+
+/** The family's spreadsheet (a sheet per table, see [[Tables]]), read all at once, and written an
+  * element (a row) at a time.
+  */
+final class Database(sheets: GoogleSheets, val spreadsheetId: String)(using ExecutionContext) {
+
+  def load(): Future[Family] =
+    sheets
+      .readAll(
+        spreadsheetId,
+        Table.range(Tables.settings.sheet, "A2:B") ::
+          Tables.all.map(table => Table.range(table.sheet, s"A2:${table.lastColumn}"))
+      )
+      .map {
+        case settings :: houses :: members :: actions :: rewards :: seasons :: operations :: Nil =>
+          Family(
+            Tables.settings.fromRows(settings),
+            Tables.houses.read(houses),
+            Tables.members.read(members),
+            Tables.actions.read(actions),
+            Tables.rewards.read(rewards),
+            Tables.seasons.read(seasons),
+            Tables.operations.read(operations)
+          )
+        case ranges => throw IllegalStateException(s"${ranges.size} ranges read")
+      }
+
+  /** Writes the element over the row with its id (looked for now: the parents may have moved the
+    * rows), or after the last row.
+    */
+  def save[A](table: Table[A], element: A): Future[Unit] =
+    sheets.read(spreadsheetId, Table.range(table.sheet, "A:A")).flatMap { rows =>
+      rows.indexWhere(_.headOption.exists(_.trim == table.id(element))) match {
+        case -1 =>
+          sheets.append(
+            spreadsheetId,
+            Table.range(table.sheet, s"A:${table.lastColumn}"),
+            List(table.toRow(element))
+          )
+        case index =>
+          sheets.write(
+            spreadsheetId,
+            Table.range(table.sheet, s"A${index + 1}"),
+            List(table.toRow(element))
+          )
+      }
+    }
+
+  def saveSettings(settings: Settings): Future[Unit] =
+    sheets.write(
+      spreadsheetId,
+      Table.range(Tables.settings.sheet, "A2"),
+      Tables.settings.toRows(settings)
+    )
+}
+
+object Database {
+
+  /** The spreadsheet id kept in the local storage, once chosen. */
+  val spreadsheetKey = "spreadsheet-id"
+
+  /** A sheet of the spreadsheet has the name of one of the app, but other headers. */
+  final class NotOurSpreadsheet(sheet: String)
+      extends Exception(I18n.current.notOurSpreadsheet(sheet))
+
+  /** The headers of each sheet. */
+  private val headers: List[(String, List[String])] =
+    (Tables.settings.sheet -> Tables.settings.headers) ::
+      Tables.all.map(table => table.sheet -> table.headers)
+
+  /** A new spreadsheet, with the defaults (see [[Defaults]]). Gives its id. */
+  def create(sheets: GoogleSheets, today: LocalDate)(using ExecutionContext): Future[String] =
+    sheets.create(I18n.current.spreadsheetTitle, Tables.sheets).flatMap { spreadsheet =>
+      withDefaults(sheets, spreadsheet.spreadsheetId, today).map(_ => spreadsheet.spreadsheetId)
+    }
+
+  /** The spreadsheet with this id, made ready: a spreadsheet without the app's sheets gets them
+    * with the defaults, one made by an older version of the app gets the sheets and the columns it
+    * misses.
+    */
+  def open(sheets: GoogleSheets, spreadsheetId: String, today: LocalDate)(using
+      ExecutionContext
+  ): Future[Database] =
+    sheets.spreadsheet(spreadsheetId).flatMap { spreadsheet =>
+      val existing = spreadsheet.sheets.map(_.properties.title).toSet
+      val present  = headers.filter((sheet, _) => existing(sheet))
+      val ready =
+        if present.isEmpty then
+          sheets
+            .addSheets(spreadsheetId, Tables.sheets)
+            .flatMap(_ => withDefaults(sheets, spreadsheetId, today))
+        else
+          sheets
+            .readAll(spreadsheetId, present.map((sheet, _) => Table.range(sheet, "1:1")))
+            .flatMap { firstRows =>
+              val current = present.zip(firstRows.map(_.headOption.getOrElse(Nil).map(_.trim)))
+              current.find((sheetHeaders, found) => !sheetHeaders._2.startsWith(found)) match {
+                case Some(((sheet, _), _)) => Future.failed(NotOurSpreadsheet(sheet))
+                case None =>
+                  val missing = headers.filterNot((sheet, _) => existing(sheet))
+                  val outdated = current.collect {
+                    case (sheetHeaders, found) if found.size < sheetHeaders._2.size => sheetHeaders
+                  }
+                  for {
+                    _ <-
+                      if missing.isEmpty then Future.unit
+                      else sheets.addSheets(spreadsheetId, missing.map(_._1))
+                    _ <-
+                      if missing.isEmpty && outdated.isEmpty then Future.unit
+                      else
+                        sheets.writeAll(
+                          spreadsheetId,
+                          (missing ++ outdated).map((sheet, sheetHeaders) =>
+                            Table.range(sheet, "A1") -> List(sheetHeaders)
+                          )
+                        )
+                  } yield ()
+              }
+            }
+      ready.map(_ => Database(sheets, spreadsheetId))
+    }
+
+  private def withDefaults(
+      sheets: GoogleSheets,
+      spreadsheetId: String,
+      today: LocalDate
+  ): Future[Unit] = {
+    val family = Defaults.family(today)
+
+    def rows[A](table: Table[A]): List[List[String]] = table.in(family).map(table.toRow)
+
+    sheets.writeAll(
+      spreadsheetId,
+      (Table.range(Tables.settings.sheet, "A1") ->
+        (Tables.settings.headers :: Tables.settings.toRows(family.settings))) ::
+        Tables.all.map(table => Table.range(table.sheet, "A1") -> (table.headers :: rows(table)))
+    )
+  }
+}

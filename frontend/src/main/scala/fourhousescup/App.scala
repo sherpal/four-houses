@@ -7,12 +7,12 @@ import be.doeraene.webcomponents.ui5.configkeys.{IconName, MessageStripDesign}
 import com.raquo.laminar.api.L.*
 
 import fourhousescup.google.{GoogleAuth, GoogleSheets}
-import fourhousescup.screens.{HousesScreen, SignInScreen, SpreadsheetScreen}
-import fourhousescup.storage.{HousesStore, LocalStorage}
+import fourhousescup.screens.{MainScreen, SignInScreen, SpreadsheetScreen}
+import fourhousescup.storage.{Database, LocalStorage}
 import services.i18n.I18n
 
 /** The app: the sign-in with Google, then the choice of the spreadsheet (kept in the local
-  * storage), then the houses.
+  * storage), then the family's pages (see [[MainScreen]]).
   */
 object App {
 
@@ -36,21 +36,38 @@ object App {
 
   private def signedIn(auth: GoogleAuth)(using ExecutionContext): HtmlElement = {
     val sheets        = GoogleSheets(auth)
-    val spreadsheetId = Var(LocalStorage.read[String](HousesStore.spreadsheetKey))
+    val spreadsheetId = Var(LocalStorage.read[String](Database.spreadsheetKey))
 
     page(
-      child.maybe <-- auth.isSignedIn.map(
-        Option.when(_)(
-          ShellBar.item(
-            _.icon := IconName.log,
-            _.text := i18n.signOut,
-            _.events.onClick --> (_ => auth.signOut())
-          )
-        )
-      ),
+      children <-- auth.isSignedIn.combineWith(spreadsheetId.signal).map {
+        case (false, _) => Nil
+        case (true, id) =>
+          Option
+            .when(id.isDefined)(
+              List(
+                ShellBar.item(
+                  _.icon := IconName.home,
+                  _.text := i18n.home,
+                  _.events.onClick --> (_ => Router.go(Route.Home))
+                ),
+                ShellBar.item(
+                  _.icon := IconName.settings,
+                  _.text := i18n.settings,
+                  _.events.onClick --> (_ => Router.go(Route.Settings))
+                )
+              )
+            )
+            .toList
+            .flatten :+
+            ShellBar.item(
+              _.icon := IconName.log,
+              _.text := i18n.signOut,
+              _.events.onClick --> (_ => auth.signOut())
+            )
+      },
       spreadsheetId.signal.changes --> {
-        case Some(id) => LocalStorage.write(HousesStore.spreadsheetKey, id)
-        case None => LocalStorage.remove(HousesStore.spreadsheetKey)
+        case Some(id) => LocalStorage.write(Database.spreadsheetKey, id)
+        case None => LocalStorage.remove(Database.spreadsheetKey)
       }
     )(
       child <-- auth.isSignedIn.combineWith(spreadsheetId.signal).map {
@@ -58,13 +75,10 @@ object App {
         case (true, None) =>
           div(
             className := "content",
-            SpreadsheetScreen(
-              sheets,
-              spreadsheetId.writer.contramap(store => Some(store.spreadsheetId))
-            )
+            SpreadsheetScreen(sheets, spreadsheetId.writer.contramap(Some(_)))
           )
         case (true, Some(id)) =>
-          HousesScreen(HousesStore(sheets, id), spreadsheetId.writer.contramap(_ => None))
+          MainScreen(sheets, id, spreadsheetId.writer.contramap(_ => None))
       }
     )
   }

@@ -6,11 +6,16 @@ House Cup), in a web app written in Scala (with [Scala.js](https://www.scala-js.
 in French, served by GitHub Pages. The points are kept in a Google spreadsheet, used as a personal
 database.
 
-For now, it is a proof of concept of the spreadsheet: once signed in with Google, the app creates a
-spreadsheet ("La Coupe des Quatre Maisons"), or uses one that the user already has (its URL
-pasted), and shows the points of the houses of its sheet `Maisons` (`Maison`, `Points`, after a
-header row), with buttons to give or take points, written to the spreadsheet at once. The
-spreadsheet's id is kept in the browser's local storage.
+Once signed in with Google, the app creates a spreadsheet ("La Coupe des Quatre Maisons"), or uses
+one that the user already has (its URL pasted; the spreadsheet's id is kept in the browser's local
+storage). The spreadsheet has a sheet per table (`Paramètres`, `Maisons`, `Membres`, `Actions`,
+`Récompenses`, `Saisons`, `Opérations`, see `shared/src/main/scala/models/sheets/Tables.scala`): its
+format is a header row, then a row per element, its id first. The scores are not kept: they are
+computed from the operations (`models.Scores`).
+
+For now, the app has the settings of the family (houses, members, catalogue of actions, rewards,
+rules and parental PIN), and a home page with the ranking of the houses in the current season. Next
+come giving points, the history, the dashboard, the seasons and the rewards.
 
 ## Run locally
 

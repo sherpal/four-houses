@@ -1,5 +1,7 @@
 package services.i18n
 
+import models.{ActionKind, Frequency, Period, Profile}
+
 object FrenchI18n extends I18n {
 
   override def appTitle: String = "La Coupe des Quatre Maisons"
@@ -23,6 +25,22 @@ object FrenchI18n extends I18n {
   override def retry: String                           = "Réessayer"
   override def reload: String                          = "Recharger"
   override def somethingFailed(reason: String): String = s"Une erreur s'est produite : $reason"
+  override def cancel: String                          = "Annuler"
+  override def save: String                            = "Enregistrer"
+  override def edit: String                            = "Modifier"
+  override def active(feminine: Boolean): String       = if feminine then "Active" else "Actif"
+  override def inactive(feminine: Boolean): String     = if feminine then "Inactive" else "Inactif"
+  override def everyone: String                        = "Tout le monde"
+  override def nameRequired: String                    = "Le nom est obligatoire."
+  override def positivePoints: String                  = "Les points doivent être positifs."
+  override def home: String                            = "Accueil"
+  override def settings: String                        = "Réglages"
+
+  override def pointsCount(count: Int): String =
+    if count.abs <= 1 then s"$count point" else s"$count points"
+
+  override def signedPoints(points: Int): String =
+    if points < 0 then s"−${points.abs}" else s"+$points"
 
   // --- The spreadsheet ---
 
@@ -37,16 +55,110 @@ object FrenchI18n extends I18n {
   override def openSpreadsheet: String    = "Ouvrir le tableur"
   override def changeSpreadsheet: String  = "Changer de tableur"
 
-  // --- The houses ---
+  override def notOurSpreadsheet(sheet: String): String =
+    s"La feuille « $sheet » de ce tableur ne vient pas de l'application (ses colonnes sont différentes) : choisissez un autre tableur, ou renommez cette feuille."
 
-  override def housesSheet: String  = "Maisons"
-  override def houseHeader: String  = "Maison"
-  override def pointsHeader: String = "Points"
-  override def defaultHouses: List[String] =
-    List("Gryffondor", "Poufsouffle", "Serdaigle", "Serpentard")
-  override def noHouses(sheet: String): String =
-    s"Aucune maison dans la feuille « $sheet » du tableur."
+  // --- The home page ---
 
-  override def points(count: Int): String =
-    if count.abs <= 1 then s"$count point" else s"$count points"
+  override def noSeason: String = "Aucune saison n'est en cours."
+  override def daysLeft(days: Int): String = days match {
+    case 0 => "Dernier jour de la saison !"
+    case 1 => "Encore 1 jour avant la remise de la coupe"
+    case _ => s"Encore $days jours avant la remise de la coupe"
+  }
+
+  // --- The parents' area ---
+
+  override def parentArea: String = "Espace des parents"
+  override def typePin: String    = "Tapez le code PIN des parents."
+  override def trustDevice: String =
+    "C'est mon appareil : ne plus demander le code ici"
+  override def unlock: String   = "Ouvrir"
+  override def wrongPin: String = "Ce n'est pas le bon code."
+
+  // --- The settings ---
+
+  override def housesTab: String  = "Maisons"
+  override def membersTab: String = "Membres"
+  override def actionsTab: String = "Actions"
+  override def rewardsTab: String = "Récompenses"
+  override def rulesTab: String   = "Paramètres"
+
+  override def addHouse: String     = "Ajouter une maison"
+  override def houseName: String    = "Nom"
+  override def crest: String        = "Blason"
+  override def mainColour: String   = "Couleur principale"
+  override def secondColour: String = "Couleur secondaire"
+  override def mascot: String       = "Animal ou mascotte"
+  override def motto: String        = "Devise"
+
+  override def addMember: String    = "Ajouter un membre"
+  override def firstName: String    = "Prénom"
+  override def avatar: String       = "Avatar"
+  override def house: String        = "Maison"
+  override def noHouse: String      = "Aucune maison"
+  override def profileLabel: String = "Profil"
+  override def profile(profile: Profile): String = profile match {
+    case Profile.Child => "Enfant"
+    case Profile.Parent => "Parent"
+    case Profile.Other => "Autre membre"
+  }
+  override def birthDate: String         = "Date de naissance"
+  override def individualRewards: String = "Récompenses individuelles"
+
+  override def addAction: String       = "Ajouter une action"
+  override def actionLabel: String     = "Intitulé"
+  override def pictogram: String       = "Pictogramme"
+  override def category: String        = "Catégorie"
+  override def actionKindLabel: String = "Type"
+  override def actionKind(kind: ActionKind): String = kind match {
+    case ActionKind.Gain => "Attribution"
+    case ActionKind.Loss => "Retrait"
+  }
+  override def points: String        = "Points"
+  override def description: String   = "Description"
+  override def membersWhoCan: String = "Membres pouvant la réaliser"
+  override def maxFrequency: String  = "Fréquence maximale"
+  override def frequency(frequency: Option[Frequency]): String = frequency match {
+    case None => "Sans limite"
+    case Some(Frequency(times, period)) =>
+      val per = period match {
+        case Period.Day => "jour"
+        case Period.Week => "semaine"
+      }
+      if times == 1 then s"Une fois par $per" else s"$times fois par $per"
+  }
+
+  override def addReward: String           = "Ajouter une récompense"
+  override def rewardName: String          = "Nom"
+  override def illustration: String        = "Illustration"
+  override def threshold: String           = "Palier (points gagnés dans la saison)"
+  override def rewardFor: String           = "Pour"
+  override def renewable: String           = "Renouvelable (à chaque saison)"
+  override def available: String           = "Disponible"
+  override def unavailable: String         = "Indisponible"
+  override def renewableEachSeason: String = "Renouvelable à chaque saison"
+  override def onlyOnce: String            = "Une seule fois"
+
+  override def rules: String       = "Règles"
+  override def spreadsheet: String = "Tableur"
+  override def removalsCountForHouse: String =
+    "Les retraits de points d'un membre comptent aussi pour sa maison"
+  override def negativeScores: String = "Les scores peuvent être négatifs"
+  override def parentalPin: String    = "Code PIN des parents"
+  override def pinSet: String =
+    "Un code PIN protège l'espace des parents (l'attribution des points et les réglages)."
+  override def noPin: String =
+    "Aucun code PIN : tout le monde peut ouvrir l'espace des parents."
+  override def setPin: String    = "Choisir un code PIN"
+  override def changePin: String = "Changer le code PIN"
+  override def removePin: String = "Supprimer le code PIN"
+  override def lockNow: String   = "Verrouiller"
+  override def pinExplanation: String =
+    "De 4 à 8 chiffres. Il est le même sur tous les appareils, et il est gardé chiffré dans le tableur."
+  override def newPin: String     = "Nouveau code"
+  override def confirmPin: String = "Encore une fois"
+  override def pinFormat: String  = "Le code doit avoir de 4 à 8 chiffres."
+  override def pinsDiffer: String = "Les deux codes sont différents."
+
 }
