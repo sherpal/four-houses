@@ -103,6 +103,23 @@ class TablesSuite extends munit.FunSuite {
     )
   }
 
+  test("unlocked rewards are written and read back as they are") {
+    roundTrip(
+      Tables.unlocks,
+      List(
+        Unlock("e-jeu-dec", "ezechiel", "jeu", "dec", LocalDate.of(2026, 12, 5), None),
+        Unlock(
+          "e-film-dec",
+          "ezechiel",
+          "film",
+          "dec",
+          LocalDate.of(2026, 12, 6),
+          Some(Use(LocalDate.of(2026, 12, 8), "maman"))
+        )
+      )
+    )
+  }
+
   test("a season written before its length was kept is a month when it is a calendar month") {
     val rows = List(
       List("decembre", "Décembre", "2026-12-01", "2026-12-31"),

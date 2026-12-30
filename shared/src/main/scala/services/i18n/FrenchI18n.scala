@@ -254,6 +254,44 @@ object FrenchI18n extends I18n {
   override def lastCup(houses: List[String], season: String): String =
     s"Dernière coupe\u00a0: ${and(houses)} ($season)"
 
+  // --- The rewards' path ---
+
+  override def rewardPathTitle: String = "Mon parcours de récompenses"
+  override def castle: String          = "Château"
+  override def whoAreYou: String       = "Qui es-tu ? Touche ton avatar."
+  override def noRewardsFor: String =
+    "Les récompenses individuelles ne sont pas activées pour ce membre."
+  override def pathStart: String    = "Départ"
+  override def toUnlock: String     = "À débloquer"
+  override def waitingToUse: String = "Débloquée, à utiliser"
+  override def stillToUse: String   = "À utiliser, des saisons précédentes"
+  override def markUsed: String     = "Marquer comme utilisée"
+  override def unmarkUsed: String   = "Annuler l'utilisation"
+
+  override def pointsEarned(points: Int): String = s"${pointsCount(points)} gagnés cette saison"
+
+  override def rewardsUnlocked(count: Int): String = count match {
+    case 0 => "Aucune récompense débloquée"
+    case 1 => "1 récompense débloquée"
+    case _ => s"$count récompenses débloquées"
+  }
+
+  override def pointsBefore(missing: Int, reward: String): String =
+    s"${morePoints(missing)} avant\u00a0: $reward"
+
+  override def morePoints(missing: Int): String = s"Encore ${pointsCount(missing)}"
+
+  override def usedOn(day: LocalDate): String =
+    f"Utilisée le ${day.getDayOfMonth}%02d/${day.getMonthValue}%02d"
+
+  override def wonIn(season: String): String = s"Gagnée\u00a0: $season"
+
+  override def markUsedQuestion(member: String, reward: String): String =
+    s"Marquer «\u00a0$reward\u00a0» comme utilisée par $member\u00a0?"
+
+  override def unmarkUsedQuestion(member: String, reward: String): String =
+    s"Remettre «\u00a0$reward\u00a0» à utiliser pour $member\u00a0?"
+
   // --- The parents' area ---
 
   override def parentArea: String = "Espace des parents"

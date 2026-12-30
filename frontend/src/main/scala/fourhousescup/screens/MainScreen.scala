@@ -8,7 +8,7 @@ import be.doeraene.webcomponents.ui5.configkeys.{ButtonDesign, IconName}
 import com.raquo.laminar.api.L.*
 
 import fourhousescup.google.{GoogleAuth, GoogleSheets}
-import fourhousescup.screens.dashboard.DashboardScreen
+import fourhousescup.screens.dashboard.{DashboardScreen, RewardsScreen}
 import fourhousescup.screens.settings.SettingsScreen
 import fourhousescup.storage.{Database, FamilyStore}
 import fourhousescup.{Clock, Route, Router}
@@ -36,7 +36,7 @@ object MainScreen {
           case Success(loaded) =>
             store.set(Some(loaded))
             // (a failure is shown by the next read, if it lasts)
-            loaded.keepSeasons(Clock.today()): Unit
+            loaded.keepUp(Clock.today()): Unit
           // (loaded again once signed in, see Reconnect)
           case Failure(_: GoogleAuth.NotSignedIn) => ()
           case Failure(failure) => error.set(Some(i18n.somethingFailed(failure.getMessage)))
@@ -55,6 +55,7 @@ object MainScreen {
               case Route.Points => ParentArea(store)(PointsScreen(store))
               case Route.History => ParentArea(store)(HistoryScreen(store))
               case Route.Settings => SettingsScreen(store, changeSpreadsheet)
+              case Route.Rewards(member) => RewardsScreen(store, member)
             }
           )
         case (None, Some(_)) =>

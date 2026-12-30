@@ -25,7 +25,11 @@ token expired, it keeps the scores, with a button to sign in again. The seasons 
 quarter or custom dates) are in the settings; once a season ended, the first device to read the
 spreadsheet closes it (its ranking is kept, the cup goes to the house with the most points, several
 on a tie) and starts the next one, as long (unless the family turned that off). The dashboard
-celebrates the cup, and shows the cups won on the banners. Next come the rewards.
+celebrates the cup, and shows the cups won on the banners. Each child has a path to their rewards
+(`#/recompenses`, also a tap on them in the dashboard): the rewards reached are recorded in the
+sheet `Récompenses débloquées` (once per season for a renewable one, once ever for the others),
+and stay won until a parent marks them used (behind the parental PIN). That is the first version
+of the spec.
 
 ## Run locally
 

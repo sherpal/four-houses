@@ -823,3 +823,214 @@ ui5-busy-indicator > * {
     transition: none;
   }
 }
+
+/* --- A child's path to their rewards --- */
+
+.progress {
+  cursor: pointer;
+}
+
+.rewards-page {
+  align-items: center;
+}
+
+.rewards-header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rewards-header ui5-button {
+  align-self: flex-start;
+  color: #f6d27a;
+}
+
+.rewards-children {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 6rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid rgba(246, 210, 122, 0.4);
+  border-radius: 0.75rem;
+  background: rgba(0, 0, 0, 0.25);
+  color: #f4e9c8;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.child.selected {
+  border-color: #f6d27a;
+  background: rgba(246, 210, 122, 0.2);
+  box-shadow: 0 0 1rem rgba(246, 210, 122, 0.5);
+  font-weight: bold;
+}
+
+.child-avatar {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.rewards-choose {
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.path {
+  width: min(40rem, 100%);
+  gap: 0;
+}
+
+.path-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.path-header h2 {
+  font-size: 1.75rem;
+}
+
+.path-avatar {
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.path-points {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.path-next {
+  font-style: italic;
+}
+
+.path-start {
+  width: 4.5rem;
+  text-align: center;
+  font-weight: bold;
+}
+
+.path-step {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  column-gap: 0.75rem;
+}
+
+.path-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.path-segment {
+  position: relative;
+  width: 0.6rem;
+  height: 3rem;
+  border-radius: 0.3rem;
+  background: rgba(90, 60, 20, 0.2);
+}
+
+.path-fill {
+  width: 100%;
+  border-radius: 0.3rem;
+  background: linear-gradient(180deg, #f6d27a, #d49a2a);
+}
+
+.path-marker {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+  animation: bounce 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes bounce {
+  to { transform: translate(-50%, -70%); }
+}
+
+.path-node {
+  width: 4rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 2.25rem;
+  background: #f8efd6;
+  border: 3px solid #d49a2a;
+}
+
+.path-step.locked .path-node {
+  filter: grayscale(1);
+  opacity: 0.55;
+  border-color: rgba(90, 60, 20, 0.3);
+}
+
+.path-step.waiting .path-node {
+  box-shadow: 0 0 1.25rem rgba(246, 180, 40, 0.9);
+  animation: glow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  to { box-shadow: 0 0 0.4rem rgba(246, 180, 40, 0.6); }
+}
+
+.path-info {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  padding: 0.25rem 0;
+  margin-top: 3rem;
+}
+
+.path-threshold {
+  font-weight: bold;
+  color: #6b3f12;
+}
+
+.path-name {
+  font-size: 1.1rem;
+}
+
+.path-step.locked .path-name {
+  opacity: 0.7;
+}
+
+.path-won {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.path-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path-marker,
+  .path-step.waiting .path-node {
+    animation: none;
+  }
+}

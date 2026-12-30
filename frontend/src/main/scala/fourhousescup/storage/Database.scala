@@ -22,7 +22,8 @@ final class Database(sheets: GoogleSheets, val spreadsheetId: String)(using Exec
           Tables.all.map(table => Table.range(table.sheet, s"A2:${table.lastColumn}"))
       )
       .map {
-        case settings :: houses :: members :: actions :: rewards :: seasons :: operations :: Nil =>
+        case settings :: houses :: members :: actions :: rewards :: seasons :: operations ::
+            unlocks :: Nil =>
           Family(
             Tables.settings.fromRows(settings),
             Tables.houses.read(houses),
@@ -30,7 +31,8 @@ final class Database(sheets: GoogleSheets, val spreadsheetId: String)(using Exec
             Tables.actions.read(actions),
             Tables.rewards.read(rewards),
             Tables.seasons.read(seasons),
-            Tables.operations.read(operations)
+            Tables.operations.read(operations),
+            Tables.unlocks.read(unlocks)
           )
         case ranges => throw IllegalStateException(s"${ranges.size} ranges read")
       }

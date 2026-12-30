@@ -344,8 +344,45 @@ object Tables {
       family.copy(operations = operations)
   }
 
+  val unlocks: Table[Unlock] = new Table[Unlock] {
+    val sheet = "Récompenses débloquées"
+    val headers =
+      List("Id", "Membre", "Récompense", "Saison", "Débloquée le", "Utilisée le", "Utilisée par")
+
+    def id(unlock: Unlock): String = unlock.id
+
+    def toRow(unlock: Unlock): List[String] = List(
+      unlock.id,
+      unlock.member,
+      unlock.reward,
+      unlock.season,
+      Cells.date(unlock.unlockedOn),
+      unlock.used.fold("")(use => Cells.date(use.on)),
+      unlock.used.fold("")(_.by)
+    )
+
+    def fromRow(cells: Cells): Option[Unlock] =
+      for {
+        id         <- cells.optional(0)
+        member     <- cells.optional(1)
+        reward     <- cells.optional(2)
+        unlockedOn <- cells.date(4)
+      } yield Unlock(
+        id,
+        member,
+        reward,
+        cells.string(3),
+        unlockedOn,
+        cells.date(5).map(Use(_, cells.string(6)))
+      )
+
+    def in(family: Family): List[Unlock] = family.unlocks
+
+    def replace(family: Family, unlocks: List[Unlock]): Family = family.copy(unlocks = unlocks)
+  }
+
   /** The tables, in the order of the sheets. */
-  val all: List[Table[?]] = List(houses, members, actions, rewards, seasons, operations)
+  val all: List[Table[?]] = List(houses, members, actions, rewards, seasons, operations, unlocks)
 
   /** The settings: a row per setting (its name, its value). */
   object settings {

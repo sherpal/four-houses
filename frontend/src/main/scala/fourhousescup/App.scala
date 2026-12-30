@@ -68,6 +68,11 @@ object App {
                   _.events.onClick --> (_ => Router.go(Route.Home))
                 ),
                 ShellBar.item(
+                  _.icon := IconName.present,
+                  _.text := i18n.rewardsTab,
+                  _.events.onClick --> (_ => Router.go(Route.Rewards(None)))
+                ),
+                ShellBar.item(
                   _.icon := IconName.`add-favorite`,
                   _.text := i18n.givePoints,
                   _.events.onClick --> (_ => Router.go(Route.Points))

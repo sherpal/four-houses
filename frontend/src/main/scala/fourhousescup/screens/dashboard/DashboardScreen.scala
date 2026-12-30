@@ -351,6 +351,7 @@ object DashboardScreen {
     div(
       className := "progress",
       house.map(house => styleProp("--house-main") := house.mainColour),
+      onClick --> (_ => Router.go(Route.Rewards(Some(member.id)))),
       div(className := "progress-avatar", member.avatar),
       div(
         className := "progress-main",

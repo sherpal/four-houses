@@ -185,6 +185,35 @@ trait I18n {
   /** "Dernière coupe : Lexir (Saison de décembre 2026)" */
   def lastCup(houses: List[String], season: String): String
 
+  // --- The rewards' path ---
+
+  def rewardPathTitle: String
+  def castle: String
+  def whoAreYou: String
+  def noRewardsFor: String
+  def pathStart: String
+  def toUnlock: String
+  def waitingToUse: String
+  def stillToUse: String
+  def markUsed: String
+  def unmarkUsed: String
+
+  /** "125 points gagnés cette saison" */
+  def pointsEarned(points: Int): String
+
+  /** "2 récompenses débloquées" */
+  def rewardsUnlocked(count: Int): String
+
+  /** "Encore 25 points avant : 🎬 Choisir le film familial" */
+  def pointsBefore(missing: Int, reward: String): String
+
+  /** "Encore 25 points" */
+  def morePoints(missing: Int): String
+  def usedOn(day: LocalDate): String
+  def wonIn(season: String): String
+  def markUsedQuestion(member: String, reward: String): String
+  def unmarkUsedQuestion(member: String, reward: String): String
+
   // --- The parents' area ---
 
   def parentArea: String

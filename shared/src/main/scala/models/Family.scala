@@ -3,7 +3,8 @@ package models
 import java.time.{LocalDate, LocalDateTime}
 
 /** Everything the spreadsheet holds (a sheet each, see [[models.sheets.Tables]]). The scores are
-  * not kept: they are computed from the operations (see [[Scores]]).
+  * not kept: they are computed from the operations (see [[Scores]]). The rewards unlocked are (see
+  * [[RewardPaths]]): they stay won.
   */
 final case class Family(
     settings: Settings,
@@ -12,10 +13,13 @@ final case class Family(
     actions: List[Action],
     rewards: List[Reward],
     seasons: List[Season],
-    operations: List[Operation]
+    operations: List[Operation],
+    unlocks: List[Unlock] = Nil
 ) {
   def house(id: String): Option[House]   = houses.find(_.id == id)
   def member(id: String): Option[Member] = members.find(_.id == id)
+  def reward(id: String): Option[Reward] = rewards.find(_.id == id)
+  def season(id: String): Option[Season] = seasons.find(_.id == id)
 }
 
 object Family {
@@ -170,3 +174,18 @@ final case class Operation(
 )
 
 final case class Cancellation(at: LocalDateTime, by: String)
+
+/** A reward that a member unlocked in a season (once its points reached its threshold): it stays,
+  * waiting to be used, until a parent marks it `used`.
+  */
+final case class Unlock(
+    id: String,
+    member: String,
+    reward: String,
+    season: String,
+    unlockedOn: LocalDate,
+    used: Option[Use]
+)
+
+/** A reward used on that day, as marked by the parent `by`. */
+final case class Use(on: LocalDate, by: String)

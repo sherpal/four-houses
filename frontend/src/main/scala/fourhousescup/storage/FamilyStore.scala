@@ -8,7 +8,7 @@ import com.raquo.laminar.api.L.*
 
 import fourhousescup.Clock
 import models.sheets.{Table, Tables}
-import models.{Family, Member, Profile, Seasons, Settings}
+import models.{Family, Member, Profile, RewardPaths, Seasons, Settings}
 
 /** The family, as read from the spreadsheet, and kept up to date with what the app writes there. */
 final class FamilyStore(val database: Database, initial: Family)(using ExecutionContext) {
@@ -62,19 +62,24 @@ final class FamilyStore(val database: Database, initial: Family)(using Execution
     database.saveSettings(settings).map(_ => current.update(_.copy(settings = settings)))
 
   /** Reads the spreadsheet again (e.g. after the parents edited it, or another device wrote), then
-    * keeps the seasons (see [[keepSeasons]]).
+    * keeps it up to date (see [[keepUp]]).
     */
   def reload(): Future[Unit] =
-    database.load().map(current.set).flatMap(_ => keepSeasons(Clock.today()))
+    database.load().map(current.set).flatMap(_ => keepUp(Clock.today()))
 
-  /** Closes the seasons that ended, and starts the next one (see [[Seasons]]): any device does it,
-    * the first one to read the spreadsheet once a season ended.
+  /** Closes the seasons that ended and starts the next one (see [[Seasons]]), then records the
+    * rewards reached (see [[RewardPaths]]): any device does it, the first one to read the
+    * spreadsheet once it is needed.
     */
-  def keepSeasons(today: LocalDate): Future[Unit] = {
+  def keepUp(today: LocalDate): Future[Unit] = {
     val family = now()
     val changed = Seasons.toClose(family, today).map(Seasons.close(family, _, today)) ++
       Seasons.next(family, today)
-    if changed.isEmpty then Future.unit else saveAll(Tables.seasons, changed)
+    for {
+      _ <- if changed.isEmpty then Future.unit else saveAll(Tables.seasons, changed)
+      unlocks = RewardPaths.toRecord(now(), today)
+      _ <- if unlocks.isEmpty then Future.unit else saveAll(Tables.unlocks, unlocks)
+    } yield ()
   }
 }
 
