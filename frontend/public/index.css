@@ -528,6 +528,12 @@ ui5-busy-indicator > * {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
+.banner-cups {
+  font-size: 1.1rem;
+  min-height: 1.1rem;
+  line-height: 1;
+}
+
 .banner-motto {
   font-style: italic;
   font-size: 0.85rem;

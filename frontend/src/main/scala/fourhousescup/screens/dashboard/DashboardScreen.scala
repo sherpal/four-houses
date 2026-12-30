@@ -14,7 +14,7 @@ import org.scalajs.dom
 
 import fourhousescup.storage.{FamilyStore, LocalStorage}
 import fourhousescup.{Clock, Route, Router}
-import models.{Dashboard, Family, House, Member, Operation, Scores, Season}
+import models.{Dashboard, Family, House, Member, Operation, Scores, Season, Seasons}
 import services.i18n.I18n
 
 /** The great hall of the castle, for the whole family (on a tablet, in full screen): the houses'
@@ -34,6 +34,12 @@ object DashboardScreen {
 
   /** Until when the operations were seen (celebrated) on this device. */
   private val seenKey = "dashboard-seen-until"
+
+  /** The closed seasons whose cup was celebrated on this device. */
+  private val cupsKey = "dashboard-cups-seen"
+
+  /** How long a cup is celebrated after its season closed. */
+  private val cupsFor = 3L
 
   /** Gems falling in a house's hourglass. */
   private final case class Drop(id: Int, house: String, left: Double, delay: Double)
@@ -62,6 +68,7 @@ object DashboardScreen {
         celebrate(family, season, fresh, Dashboard.newlyReached(before, family, season))
       }
       seen = Some(seenIds ++ fresh.map(_.id))
+      celebrateCups(family)
       family.operations
         .map(_.at)
         .maxByOption(at => (at.toLocalDate.toEpochDay, at.toLocalTime.toSecondOfDay))
@@ -117,6 +124,32 @@ object DashboardScreen {
       )
     }
 
+    /** The cups of the seasons closed lately, once per device. */
+    def celebrateCups(family: Family): Unit = {
+      val celebrated = LocalStorage.read[List[String]](cupsKey).getOrElse(Nil).toSet
+      val since      = Clock.today().minusDays(cupsFor)
+      val cups = family.seasons.filter(season =>
+        !celebrated(season.id) &&
+          season.result.exists(result =>
+            result.winners.nonEmpty && !result.closedOn.isBefore(since)
+          )
+      )
+      cups.foreach(season =>
+        celebration.show(
+          Celebrations.Celebration(
+            "🏆",
+            i18n.cupWon(
+              season.result.toList.flatMap(_.winners).flatMap(family.house).map(_.name),
+              season.name,
+              season.prize
+            ),
+            special = true
+          )
+        )
+      )
+      if cups.nonEmpty then LocalStorage.write(cupsKey, (celebrated ++ cups.map(_.id)).toList)
+    }
+
     def toggleFullScreen(): Unit = {
       val document = dom.document.asInstanceOf[js.Dynamic]
       if js.isUndefined(document.fullscreenElement) || document.fullscreenElement == null then {
@@ -149,7 +182,7 @@ object DashboardScreen {
             child.text <-- store.family.map(family =>
               Scores
                 .seasonOf(family.seasons, Clock.today())
-                .fold(i18n.noSeason)(season =>
+                .fold(noSeason(family))(season =>
                   s"${season.name} · ${i18n.daysLeft(ChronoUnit.DAYS.between(Clock.today(), season.end).toInt)}"
                 )
             )
@@ -204,9 +237,11 @@ object DashboardScreen {
         children <-- store.family.map(_.houses.filter(_.active)).split(identity) { (house, _, _) =>
           val id       = house.id
           val standing = standings.map(_.find(_.house.id == id))
+          val cups     = store.family.map(Seasons.cups(_).getOrElse(id, 0))
           val points   = standing.map(_.fold(0)(_.points))
           banner(
             house,
+            cups,
             standing.map(_.fold(0)(_.rank)),
             points,
             points.combineWith(scale).map((points, scale) => points.toDouble / scale),
@@ -241,8 +276,19 @@ object DashboardScreen {
     )
   }
 
+  /** No season running: the last cup, if any. */
+  private def noSeason(family: Family): String =
+    family.seasons
+      .filter(_.result.exists(_.winners.nonEmpty))
+      .maxByOption(_.end.toEpochDay)
+      .fold(i18n.noSeason)(season =>
+        s"${i18n.noSeason} ${i18n
+          .lastCup(season.result.toList.flatMap(_.winners).flatMap(family.house).map(_.name), season.name)}"
+      )
+
   private def banner(
       house: House,
+      cups: Signal[Int],
       rank: Signal[Int],
       points: Signal[Int],
       fill: Signal[Double],
@@ -257,15 +303,25 @@ object DashboardScreen {
         className := "banner",
         div(
           className := "banner-rank",
-          child.text <-- rank.map {
-            case 1 => "🥇"
-            case 2 => "🥈"
-            case 3 => "🥉"
-            case rank => i18n.rank(rank)
+          // (no medals before the first points)
+          child.text <-- rank.combineWith(points).map {
+            case (_, 0) => ""
+            case (1, _) => "🥇"
+            case (2, _) => "🥈"
+            case (3, _) => "🥉"
+            case (rank, _) => i18n.rank(rank)
           }
         ),
         div(className := "banner-crest", house.crest),
         div(className := "banner-name", house.name),
+        // (as many cups as won, for those who cannot read yet; a number beyond 5)
+        div(
+          className := "banner-cups",
+          child.text <-- cups.map {
+            case cups if cups <= 5 => "🏆" * cups
+            case cups => s"🏆 × $cups"
+          }
+        ),
         Option.when(house.motto.nonEmpty)(div(className := "banner-motto", house.motto)),
         Hourglass(
           house,

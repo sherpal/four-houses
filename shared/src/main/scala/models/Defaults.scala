@@ -2,8 +2,6 @@ package models
 
 import java.time.LocalDate
 
-import services.i18n.I18n
-
 /** What a new spreadsheet starts with: the houses, the catalogue and the rewards of the
   * specification ("Coupe des 4 maisons"), and a season for the current month. The parents change
   * them in the settings.
@@ -103,8 +101,7 @@ object Defaults {
   /** The season of the month of `day` ("Saison de janvier 2027"). */
   def monthSeason(day: LocalDate): Season = {
     val start = day.withDayOfMonth(1)
-    val name  = s"Saison de ${I18n.current.month(day.getMonthValue)} ${day.getYear}"
-    Season(Ids.slug(name), name, start, start.plusMonths(1).minusDays(1), Nil, "")
+    Seasons.season(start, SeasonLength.Month, start, Nil, Set.empty)
   }
 
   def family(today: LocalDate): Family =

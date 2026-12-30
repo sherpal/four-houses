@@ -33,7 +33,10 @@ object MainScreen {
         .open(sheets, spreadsheetId, Clock.today())
         .flatMap(database => database.load().map(FamilyStore(database, _)))
         .onComplete {
-          case Success(loaded) => store.set(Some(loaded))
+          case Success(loaded) =>
+            store.set(Some(loaded))
+            // (a failure is shown by the next read, if it lasts)
+            loaded.keepSeasons(Clock.today()): Unit
           // (loaded again once signed in, see Reconnect)
           case Failure(_: GoogleAuth.NotSignedIn) => ()
           case Failure(failure) => error.set(Some(i18n.somethingFailed(failure.getMessage)))

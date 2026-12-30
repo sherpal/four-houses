@@ -2,7 +2,7 @@ package services.i18n
 
 import java.time.{LocalDate, LocalDateTime}
 
-import models.{ActionKind, Frequency, Profile}
+import models.{ActionKind, Frequency, Profile, SeasonLength}
 
 /** The texts of the UI, in one language (one implementation per language: only French, for now).
   */
@@ -152,6 +152,38 @@ trait I18n {
 
   /** "Aujourd'hui à 19:03", "Hier à 8:10", "Lundi 28 décembre 2026" */
   def when(at: LocalDateTime, today: LocalDate): String
+
+  // --- The seasons ---
+
+  /** "Saison de janvier 2027", "Semaine du 4 janvier 2027"... */
+  def seasonName(start: LocalDate, end: LocalDate, length: SeasonLength): String
+  def seasonLength(length: SeasonLength): String
+
+  /** "Du 1 décembre 2026 au 31 décembre 2026" */
+  def fromTo(start: LocalDate, end: LocalDate): String
+
+  def seasonsTab: String
+  def addSeason: String
+  def seasonNameLabel: String
+  def start: String
+  def end: String
+  def length: String
+  def participants: String
+  def seasonPrize: String
+  def result: String
+  def computeAgain: String
+  def noWinner: String
+  def running: String
+  def upcoming: String
+  def ended: String
+  def endBeforeStart: String
+  def chainSeasons: String
+
+  /** The houses won the cup of the season (and its prize). */
+  def cupWon(houses: List[String], season: String, prize: String): String
+
+  /** "Dernière coupe : Lexir (Saison de décembre 2026)" */
+  def lastCup(houses: List[String], season: String): String
 
   // --- The parents' area ---
 

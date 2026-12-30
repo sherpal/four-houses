@@ -28,6 +28,7 @@ object SettingsScreen {
           _.tab(_.text := i18n.membersTab, MembersSettings(store)),
           _.tab(_.text := i18n.actionsTab, ActionsSettings(store)),
           _.tab(_.text := i18n.rewardsTab, RewardsSettings(store)),
+          _.tab(_.text := i18n.seasonsTab, SeasonsSettings(store)),
           _.tab(_.text := i18n.rulesTab, RulesSettings(store, changeSpreadsheet))
         )
       )

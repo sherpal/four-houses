@@ -79,8 +79,48 @@ class TablesSuite extends munit.FunSuite {
     )
   }
 
+  test("seasons are written and read back as they are") {
+    roundTrip(
+      Tables.seasons,
+      List(
+        Season(
+          "semaine",
+          "Semaine du 4 janvier 2027",
+          LocalDate.of(2027, 1, 4),
+          LocalDate.of(2027, 1, 10),
+          List("ezechiel", "jonas"),
+          "Une sortie au parc",
+          SeasonLength.Week,
+          Some(
+            SeasonResult(
+              LocalDate.of(2027, 1, 11),
+              List("lexir", "coqus"),
+              List("lexir" -> 40, "coqus" -> 40, "singe-gris" -> 0)
+            )
+          )
+        )
+      )
+    )
+  }
+
+  test("a season written before its length was kept is a month when it is a calendar month") {
+    val rows = List(
+      List("decembre", "Décembre", "2026-12-01", "2026-12-31"),
+      List("noel", "Noël", "2026-12-20", "2027-01-03")
+    )
+    assertEquals(
+      Tables.seasons.read(rows).map(_.length),
+      List(SeasonLength.Month, SeasonLength.Custom)
+    )
+  }
+
   test("the settings are written and read back as they are") {
-    val settings = Settings(Some("abc"), removalsCountForHouse = true, negativeScores = false)
+    val settings = Settings(
+      Some("abc"),
+      removalsCountForHouse = true,
+      negativeScores = false,
+      chainSeasons = false
+    )
     assertEquals(Tables.settings.fromRows(Tables.settings.toRows(settings)), settings)
     assertEquals(Tables.settings.fromRows(Nil), Settings.default)
   }

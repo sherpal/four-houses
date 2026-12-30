@@ -74,6 +74,7 @@ object RulesSettings {
         (s, b) => s.copy(removalsCountForHouse = b)
       ),
       rule(i18n.negativeScores, _.negativeScores, (s, b) => s.copy(negativeScores = b)),
+      rule(i18n.chainSeasons, _.chainSeasons, (s, b) => s.copy(chainSeasons = b)),
       Title(_.level := TitleLevel.H4, i18n.parentalPin),
       Text(
         child.text <-- settings.map(s => if s.pinHash.isDefined then i18n.pinSet else i18n.noPin)

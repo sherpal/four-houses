@@ -1,11 +1,14 @@
 package fourhousescup.storage
 
+import java.time.LocalDate
+
 import scala.concurrent.{ExecutionContext, Future}
 
 import com.raquo.laminar.api.L.*
 
-import models.sheets.Table
-import models.{Family, Member, Profile, Settings}
+import fourhousescup.Clock
+import models.sheets.{Table, Tables}
+import models.{Family, Member, Profile, Seasons, Settings}
 
 /** The family, as read from the spreadsheet, and kept up to date with what the app writes there. */
 final class FamilyStore(val database: Database, initial: Family)(using ExecutionContext) {
@@ -58,8 +61,21 @@ final class FamilyStore(val database: Database, initial: Family)(using Execution
   def saveSettings(settings: Settings): Future[Unit] =
     database.saveSettings(settings).map(_ => current.update(_.copy(settings = settings)))
 
-  /** Reads the spreadsheet again (e.g. after the parents edited it, or another device wrote). */
-  def reload(): Future[Unit] = database.load().map(current.set)
+  /** Reads the spreadsheet again (e.g. after the parents edited it, or another device wrote), then
+    * keeps the seasons (see [[keepSeasons]]).
+    */
+  def reload(): Future[Unit] =
+    database.load().map(current.set).flatMap(_ => keepSeasons(Clock.today()))
+
+  /** Closes the seasons that ended, and starts the next one (see [[Seasons]]): any device does it,
+    * the first one to read the spreadsheet once a season ended.
+    */
+  def keepSeasons(today: LocalDate): Future[Unit] = {
+    val family = now()
+    val changed = Seasons.toClose(family, today).map(Seasons.close(family, _, today)) ++
+      Seasons.next(family, today)
+    if changed.isEmpty then Future.unit else saveAll(Tables.seasons, changed)
+  }
 }
 
 object FamilyStore {

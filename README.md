@@ -21,8 +21,11 @@ cancelled operation stays in the spreadsheet, marked), and the dashboard as home
 hall of a castle, for the whole family on a tablet (in full screen), with the houses' banners and
 hourglasses of gems, the children's way to their rewards and the last good actions. It reads the
 spreadsheet every 30 seconds and celebrates the new points (and rewards); once the Google access
-token expired, it keeps the scores, with a button to sign in again. Next come the seasons and the
-rewards.
+token expired, it keeps the scores, with a button to sign in again. The seasons (a week, a month, a
+quarter or custom dates) are in the settings; once a season ended, the first device to read the
+spreadsheet closes it (its ranking is kept, the cup goes to the house with the most points, several
+on a tie) and starts the next one, as long (unless the family turned that off). The dashboard
+celebrates the cup, and shows the cups won on the banners. Next come the rewards.
 
 ## Run locally
 

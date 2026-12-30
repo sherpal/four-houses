@@ -8,7 +8,7 @@ import be.doeraene.webcomponents.ui5.*
 import com.raquo.laminar.api.L.*
 
 /** The fields of the forms of the settings, each editing a part of the `draft` (got with `get`, set
-  * with `set`).
+  * with `set`). The texts and the dates follow the draft (another field may change them).
   */
 final class Fields[A](draft: Var[A]) {
 
@@ -21,7 +21,7 @@ final class Fields[A](draft: Var[A]) {
   )(get: A => String, set: (A, String) => A): HtmlElement =
     labelled(label, required)(
       Input(
-        _.value := get(draft.now()),
+        _.value <-- draft.signal.map(get),
         _.events.onInput.mapToValue --> draft.updater[String](set)
       )
     )
@@ -132,7 +132,7 @@ final class Fields[A](draft: Var[A]) {
       DatePicker(
         _.valueFormat := "yyyy-MM-dd",
         _.displayFormat := "dd/MM/yyyy",
-        _.value := get(draft.now()).fold("")(_.toString),
+        _.value <-- draft.signal.map(get(_).fold("")(_.toString)),
         _.events.onChange.map(event => Try(LocalDate.parse(event.detail.value)).toOption) -->
           draft.updater[Option[LocalDate]](set)
       )

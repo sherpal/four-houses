@@ -23,12 +23,14 @@ object Family {
 }
 
 /** The rules of the family, and the parental PIN (as [[Settings.pinHash]]: the PIN hashed with the
-  * spreadsheet's id, so that the spreadsheet does not show it).
+  * spreadsheet's id, so that the spreadsheet does not show it). With `chainSeasons`, a new season
+  * starts once the last one ended (see [[Seasons.next]]).
   */
 final case class Settings(
     pinHash: Option[String],
     removalsCountForHouse: Boolean,
-    negativeScores: Boolean
+    negativeScores: Boolean,
+    chainSeasons: Boolean = true
 )
 
 object Settings {
@@ -117,7 +119,8 @@ final case class Reward(
 }
 
 /** A season of the cup, from its first day to its last one (included). Only its `participants` (all
-  * the members when empty) count in the houses' scores.
+  * the members when empty) count in the houses' scores. Its `length` gives the next one's (see
+  * [[Seasons.next]]). Once it ended, it is closed: its `result` keeps the ranking of then.
   */
 final case class Season(
     id: String,
@@ -125,12 +128,27 @@ final case class Season(
     start: LocalDate,
     end: LocalDate,
     participants: List[String],
-    prize: String
+    prize: String,
+    length: SeasonLength = SeasonLength.Custom,
+    result: Option[SeasonResult] = None
 ) {
   def contains(day: LocalDate): Boolean = !day.isBefore(start) && !day.isAfter(end)
 
   def participates(member: String): Boolean = participants.isEmpty || participants.contains(member)
 }
+
+enum SeasonLength {
+  case Week, Month, Quarter, Custom
+}
+
+/** The ranking of a closed season (on `closedOn`): the houses' points, and the winners (several
+  * when they have as many points; none when nobody got points).
+  */
+final case class SeasonResult(
+    closedOn: LocalDate,
+    winners: List[String],
+    points: List[(String, Int)]
+)
 
 /** Points given to (or taken from) a member, or a house directly (without `member`), by the parent
   * `by` (a member's id). The house and the reason are those of the moment: changing a member's

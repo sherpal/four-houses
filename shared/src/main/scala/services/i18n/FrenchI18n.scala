@@ -2,7 +2,7 @@ package services.i18n
 
 import java.time.{LocalDate, LocalDateTime}
 
-import models.{ActionKind, Frequency, Period, Profile}
+import models.{ActionKind, Frequency, Period, Profile, SeasonLength}
 
 object FrenchI18n extends I18n {
 
@@ -158,7 +158,7 @@ object FrenchI18n extends I18n {
   override def month(month: Int): String = months(month - 1)
 
   override def day(date: LocalDate): String =
-    s"${days(date.getDayOfWeek.getValue - 1)} ${date.getDayOfMonth} ${month(date.getMonthValue)} ${date.getYear}"
+    s"${days(date.getDayOfWeek.getValue - 1)} ${this.date(date)}"
 
   override def time(at: LocalDateTime): String = f"${at.getHour}%02d:${at.getMinute}%02d"
 
@@ -187,6 +187,72 @@ object FrenchI18n extends I18n {
     case day if day == today.minusDays(1) => s"Hier à ${time(at)}"
     case day => this.day(day)
   }
+
+  // --- The seasons ---
+
+  private def date(day: LocalDate): String =
+    s"${dayOfMonth(day)} ${month(day.getMonthValue)} ${day.getYear}"
+
+  /** "1er", "2"... */
+  private def dayOfMonth(day: LocalDate): String =
+    if day.getDayOfMonth == 1 then "1er" else day.getDayOfMonth.toString
+
+  override def seasonName(start: LocalDate, end: LocalDate, length: SeasonLength): String = {
+    def monthYear(day: LocalDate) = s"${month(day.getMonthValue)} ${day.getYear}"
+    val sameYear                  = start.getYear == end.getYear
+    val sameMonth                 = sameYear && start.getMonthValue == end.getMonthValue
+    length match {
+      case SeasonLength.Week => s"Semaine du ${date(start)}"
+      case SeasonLength.Month if start.getDayOfMonth == 1 => s"Saison de ${monthYear(start)}"
+      case SeasonLength.Quarter if start.getDayOfMonth == 1 =>
+        if sameYear then
+          s"Trimestre de ${month(start.getMonthValue)} à ${month(end.getMonthValue)} ${end.getYear}"
+        else s"Trimestre de ${monthYear(start)} à ${monthYear(end)}"
+      case _ if sameMonth => s"Saison du ${dayOfMonth(start)} au ${date(end)}"
+      case _ if sameYear =>
+        s"Saison du ${dayOfMonth(start)} ${month(start.getMonthValue)} au ${date(end)}"
+      case _ => s"Saison du ${date(start)} au ${date(end)}"
+    }
+  }
+
+  override def seasonLength(length: SeasonLength): String = length match {
+    case SeasonLength.Week => "Une semaine"
+    case SeasonLength.Month => "Un mois"
+    case SeasonLength.Quarter => "Un trimestre"
+    case SeasonLength.Custom => "Personnalisée"
+  }
+
+  override def fromTo(start: LocalDate, end: LocalDate): String =
+    s"Du ${date(start)} au ${date(end)}"
+
+  override def seasonsTab: String      = "Saisons"
+  override def addSeason: String       = "Ajouter une saison"
+  override def seasonNameLabel: String = "Nom"
+  override def start: String           = "Début"
+  override def end: String             = "Fin"
+  override def length: String          = "Durée"
+  override def participants: String    = "Participants"
+  override def seasonPrize: String     = "Récompense de la maison gagnante"
+  override def result: String          = "Résultat"
+  override def computeAgain: String    = "Recalculer le résultat"
+  override def noWinner: String        = "Sans gagnant"
+  override def running: String         = "En cours"
+  override def upcoming: String        = "À venir"
+  override def ended: String           = "Terminée"
+  override def endBeforeStart: String  = "La fin est avant le début."
+  override def chainSeasons: String =
+    "Enchaîner les saisons : la suivante commence d'elle-même à la fin d'une saison (aussi longue)"
+
+  override def cupWon(houses: List[String], season: String, prize: String): String = {
+    val won = houses match {
+      case List(house) => s"$house remporte"
+      case _ => s"${and(houses)} remportent ensemble"
+    }
+    s"$won la coupe\u00a0: $season\u00a0!${Option(prize.trim).filter(_.nonEmpty).fold("")(prize => s" Récompense\u00a0: $prize")}"
+  }
+
+  override def lastCup(houses: List[String], season: String): String =
+    s"Dernière coupe\u00a0: ${and(houses)} ($season)"
 
   // --- The parents' area ---
 

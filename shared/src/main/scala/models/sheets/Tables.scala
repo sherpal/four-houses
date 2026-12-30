@@ -212,9 +212,40 @@ object Tables {
     def replace(family: Family, rewards: List[Reward]): Family = family.copy(rewards = rewards)
   }
 
+  private val lengths = Map(
+    SeasonLength.Week    -> "Semaine",
+    SeasonLength.Month   -> "Mois",
+    SeasonLength.Quarter -> "Trimestre",
+    SeasonLength.Custom  -> "Personnalisée"
+  )
+
+  /** "lexir: 120, coqus: 80" */
+  private def pointsCell(points: List[(String, Int)]): String =
+    points.map((house, points) => s"$house: $points").mkString(", ")
+
+  private def pointsOf(cell: String): List[(String, Int)] =
+    cell
+      .split(",")
+      .toList
+      .flatMap(_.split(":").map(_.trim) match {
+        case Array(house, points) if house.nonEmpty => points.toIntOption.map(house -> _)
+        case _ => None
+      })
+
   val seasons: Table[Season] = new Table[Season] {
-    val sheet   = "Saisons"
-    val headers = List("Id", "Nom", "Début", "Fin", "Participants", "Récompense")
+    val sheet = "Saisons"
+    val headers = List(
+      "Id",
+      "Nom",
+      "Début",
+      "Fin",
+      "Participants",
+      "Récompense",
+      "Durée",
+      "Clôturée le",
+      "Gagnante(s)",
+      "Scores"
+    )
 
     def id(season: Season): String = season.id
 
@@ -224,7 +255,11 @@ object Tables {
       Cells.date(season.start),
       Cells.date(season.end),
       Cells.ids(season.participants),
-      season.prize
+      season.prize,
+      lengths(season.length),
+      season.result.fold("")(result => Cells.date(result.closedOn)),
+      season.result.fold("")(result => Cells.ids(result.winners)),
+      season.result.fold("")(result => pointsCell(result.points))
     )
 
     def fromRow(cells: Cells): Option[Season] =
@@ -232,7 +267,18 @@ object Tables {
         id    <- cells.optional(0)
         start <- cells.date(2)
         end   <- cells.date(3)
-      } yield Season(id, cells.string(1), start, end, cells.ids(4), cells.string(5))
+      } yield Season(
+        id,
+        cells.string(1),
+        start,
+        end,
+        cells.ids(4),
+        cells.string(5),
+        lengths
+          .find(_._2.equalsIgnoreCase(cells.string(6)))
+          .fold(Seasons.lengthOf(start, end))(_._1),
+        cells.date(7).map(SeasonResult(_, cells.ids(8), pointsOf(cells.string(9))))
+      )
 
     def in(family: Family): List[Season] = family.seasons
 
@@ -308,11 +354,13 @@ object Tables {
     private val pin          = "Code PIN (chiffré)"
     private val removals     = "Les retraits comptent pour la maison"
     private val negativeOnes = "Scores négatifs permis"
+    private val chain        = "Enchaîner les saisons"
 
     def toRows(settings: Settings): List[List[String]] = List(
       List(pin, settings.pinHash.getOrElse("")),
       List(removals, Cells.boolean(settings.removalsCountForHouse)),
-      List(negativeOnes, Cells.boolean(settings.negativeScores))
+      List(negativeOnes, Cells.boolean(settings.negativeScores)),
+      List(chain, Cells.boolean(settings.chainSeasons))
     )
 
     def fromRows(rows: List[List[String]]): Settings = {
@@ -324,7 +372,8 @@ object Tables {
           .fold(Settings.default.removalsCountForHouse)(_.boolean(1, default = false)),
         values
           .get(negativeOnes)
-          .fold(Settings.default.negativeScores)(_.boolean(1, default = false))
+          .fold(Settings.default.negativeScores)(_.boolean(1, default = false)),
+        values.get(chain).fold(Settings.default.chainSeasons)(_.boolean(1, default = true))
       )
     }
   }
