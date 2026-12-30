@@ -38,12 +38,29 @@ object App {
     val sheets        = GoogleSheets(auth)
     val spreadsheetId = Var(LocalStorage.read[String](Database.spreadsheetKey))
 
+    /** Whether the family's pages were shown, and the user did not sign out: they stay when the
+      * access token expires (e.g. the dashboard, on the tablet of the family), with a button to
+      * sign in again (see [[MainScreen]]).
+      */
+    val started = Var(false)
+
+    val screen: Signal[Screen] =
+      auth.isSignedIn
+        .combineWith(spreadsheetId.signal, started.signal)
+        .map {
+          case (_, Some(id), true) => Screen.Main(id)
+          case (false, _, _) => Screen.SignIn
+          case (true, None, _) => Screen.Spreadsheet
+          case (true, Some(id), _) => Screen.Main(id)
+        }
+        .distinct
+
     page(
-      children <-- auth.isSignedIn.combineWith(spreadsheetId.signal).map {
-        case (false, _) => Nil
-        case (true, id) =>
+      children <-- screen.map {
+        case Screen.SignIn => Nil
+        case screen =>
           Option
-            .when(id.isDefined)(
+            .when(screen.isInstanceOf[Screen.Main])(
               List(
                 ShellBar.item(
                   _.icon := IconName.home,
@@ -72,25 +89,37 @@ object App {
             ShellBar.item(
               _.icon := IconName.log,
               _.text := i18n.signOut,
-              _.events.onClick --> (_ => auth.signOut())
+              _.events.onClick --> { _ =>
+                started.set(false)
+                auth.signOut()
+              }
             )
+      },
+      screen.changes --> {
+        case Screen.Main(_) => started.set(true)
+        case _ => ()
       },
       spreadsheetId.signal.changes --> {
         case Some(id) => LocalStorage.write(Database.spreadsheetKey, id)
         case None => LocalStorage.remove(Database.spreadsheetKey)
       }
     )(
-      child <-- auth.isSignedIn.combineWith(spreadsheetId.signal).map {
-        case (false, _) => div(className := "content", SignInScreen(auth))
-        case (true, None) =>
+      child <-- screen.map {
+        case Screen.SignIn => div(className := "content", SignInScreen(auth))
+        case Screen.Spreadsheet =>
           div(
             className := "content",
             SpreadsheetScreen(sheets, spreadsheetId.writer.contramap(Some(_)))
           )
-        case (true, Some(id)) =>
-          MainScreen(sheets, id, spreadsheetId.writer.contramap(_ => None))
+        case Screen.Main(id) =>
+          MainScreen(auth, sheets, id, spreadsheetId.writer.contramap(_ => None))
       }
     )
+  }
+
+  private enum Screen {
+    case SignIn, Spreadsheet
+    case Main(spreadsheetId: String)
   }
 
   /** Under the bar of the app (with the `barItems`). */

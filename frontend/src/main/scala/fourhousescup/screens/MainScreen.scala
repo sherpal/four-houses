@@ -8,6 +8,7 @@ import be.doeraene.webcomponents.ui5.configkeys.{ButtonDesign, IconName}
 import com.raquo.laminar.api.L.*
 
 import fourhousescup.google.{GoogleAuth, GoogleSheets}
+import fourhousescup.screens.dashboard.DashboardScreen
 import fourhousescup.screens.settings.SettingsScreen
 import fourhousescup.storage.{Database, FamilyStore}
 import fourhousescup.{Clock, Route, Router}
@@ -16,9 +17,12 @@ import services.i18n.I18n
 /** Opens the spreadsheet (see [[Database.open]]) and reads it, then shows the page of the URL. */
 object MainScreen {
 
-  def apply(sheets: GoogleSheets, spreadsheetId: String, changeSpreadsheet: Observer[Unit])(using
-      ExecutionContext
-  ): HtmlElement = {
+  def apply(
+      auth: GoogleAuth,
+      sheets: GoogleSheets,
+      spreadsheetId: String,
+      changeSpreadsheet: Observer[Unit]
+  )(using ExecutionContext): HtmlElement = {
     val i18n  = I18n.current
     val store = Var(Option.empty[FamilyStore])
     val error = Var(Option.empty[String])
@@ -30,7 +34,7 @@ object MainScreen {
         .flatMap(database => database.load().map(FamilyStore(database, _)))
         .onComplete {
           case Success(loaded) => store.set(Some(loaded))
-          // (the App goes back to the sign-in)
+          // (loaded again once signed in, see Reconnect)
           case Failure(_: GoogleAuth.NotSignedIn) => ()
           case Failure(failure) => error.set(Some(i18n.somethingFailed(failure.getMessage)))
         }
@@ -38,11 +42,13 @@ object MainScreen {
 
     div(
       onMountCallback(_ => load()),
+      auth.isSignedIn.changes.filter(identity) --> (_ => if store.now().isEmpty then load()),
+      Reconnect(auth),
       child <-- store.signal.combineWith(error.signal).map {
         case (Some(store), _) =>
           div(
             child <-- Router.page.map {
-              case Route.Home => HomeScreen(store)
+              case Route.Home => DashboardScreen(store)
               case Route.Points => ParentArea(store)(PointsScreen(store))
               case Route.History => ParentArea(store)(HistoryScreen(store))
               case Route.Settings => SettingsScreen(store, changeSpreadsheet)

@@ -17,8 +17,12 @@ For now, the app has the settings of the family (houses, members, catalogue of a
 rules and parental PIN), giving and taking points (`#/points`: who, which action or how many free
 points, then validate; each device asks once which parent uses it, kept in its local storage), the
 history (`#/historique`: the operations, filtered, each one can be cancelled or restored; a
-cancelled operation stays in the spreadsheet, marked), and a home page with the ranking of the
-houses in the current season. Next come the dashboard, the seasons and the rewards.
+cancelled operation stays in the spreadsheet, marked), and the dashboard as home page: the great
+hall of a castle, for the whole family on a tablet (in full screen), with the houses' banners and
+hourglasses of gems, the children's way to their rewards and the last good actions. It reads the
+spreadsheet every 30 seconds and celebrates the new points (and rewards); once the Google access
+token expired, it keeps the scores, with a button to sign in again. Next come the seasons and the
+rewards.
 
 ## Run locally
 

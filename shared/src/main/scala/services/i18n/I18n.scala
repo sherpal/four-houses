@@ -17,6 +17,8 @@ trait I18n {
   def signInWithGoogle: String
   def signOut: String
   def notSignedInWithGoogle: String
+  def signInExpired: String
+  def reconnect: String
   def googleSignInFailed(reason: String): String
 
   /** The user unchecked the access to the spreadsheets on Google's consent page. */
@@ -130,6 +132,26 @@ trait I18n {
 
   /** "19:03" */
   def time(at: LocalDateTime): String
+
+  // --- The dashboard ---
+
+  def cupTitle: String
+  def individualProgress: String
+  def lastGoodActions: String
+  def noGoodActionsYet: String
+  def fullScreen: String
+  def exitFullScreen: String
+  def allRewardsReached: String
+
+  /** "10 points pour Lexir ! Bravo Ézéchiel !" */
+  def cheer(points: Int, house: Option[String], member: Option[String]): String
+  def rewardReached(member: String, reward: String): String
+
+  /** "4e" */
+  def rank(rank: Int): String
+
+  /** "Aujourd'hui à 19:03", "Hier à 8:10", "Lundi 28 décembre 2026" */
+  def when(at: LocalDateTime, today: LocalDate): String
 
   // --- The parents' area ---
 

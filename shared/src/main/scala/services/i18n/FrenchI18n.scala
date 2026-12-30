@@ -17,6 +17,9 @@ object FrenchI18n extends I18n {
   override def signInWithGoogle: String      = "Se connecter à Google"
   override def signOut: String               = "Se déconnecter"
   override def notSignedInWithGoogle: String = "Vous n'êtes pas (ou plus) connecté à Google."
+  override def signInExpired: String =
+    "La connexion à Google a expiré : les points affichés ne sont plus mis à jour."
+  override def reconnect: String = "Se reconnecter"
   override def googleSignInFailed(reason: String): String =
     s"La connexion à Google a échoué : $reason"
   override def spreadsheetsAccessRefused: String =
@@ -158,6 +161,32 @@ object FrenchI18n extends I18n {
     s"${days(date.getDayOfWeek.getValue - 1)} ${date.getDayOfMonth} ${month(date.getMonthValue)} ${date.getYear}"
 
   override def time(at: LocalDateTime): String = f"${at.getHour}%02d:${at.getMinute}%02d"
+
+  // --- The dashboard ---
+
+  override def cupTitle: String           = "La Coupe des Maisons"
+  override def individualProgress: String = "Progression individuelle"
+  override def lastGoodActions: String    = "Dernières bonnes actions"
+  override def noGoodActionsYet: String   = "Pas encore de points dans cette saison."
+  override def fullScreen: String         = "Plein écran"
+  override def exitFullScreen: String     = "Quitter le plein écran"
+  override def allRewardsReached: String  = "Tous les paliers sont atteints !"
+
+  // (with non-breaking spaces before "!" and ":", not to start a line with them)
+  override def cheer(points: Int, house: Option[String], member: Option[String]): String =
+    s"${pointsCount(points)}${house
+      .fold("")(house => s" pour $house")}\u00a0!${member.fold("")(member => s" Bravo $member\u00a0!")}"
+
+  override def rewardReached(member: String, reward: String): String =
+    s"$member a débloqué une récompense\u00a0: $reward\u00a0!"
+
+  override def rank(rank: Int): String = if rank == 1 then "1er" else s"${rank}e"
+
+  override def when(at: LocalDateTime, today: LocalDate): String = at.toLocalDate match {
+    case `today` => s"Aujourd'hui à ${time(at)}"
+    case day if day == today.minusDays(1) => s"Hier à ${time(at)}"
+    case day => this.day(day)
+  }
 
   // --- The parents' area ---
 

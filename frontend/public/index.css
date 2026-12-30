@@ -40,46 +40,6 @@ body {
   min-width: 12rem;
 }
 
-.houses {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 1rem;
-}
-
-/* --- The home page --- */
-
-.house-card {
-  border-top: 0.5rem solid var(--house-main);
-}
-
-.house-standing {
-  align-items: center;
-  text-align: center;
-}
-
-.house-crest {
-  font-size: 3rem;
-  line-height: 1;
-}
-
-.house-name {
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: var(--house-main);
-}
-
-.house-points {
-  font-size: 3rem;
-  font-weight: bold;
-  text-align: center;
-}
-
-.house-members {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
 .loading {
   min-height: 10rem;
 }
@@ -409,4 +369,451 @@ ui5-busy-indicator > * {
   background: var(--sapPageHeader_Background);
   box-shadow: var(--sapContent_Shadow2);
   pointer-events: auto;
+}
+
+/* --- The dashboard: the great hall of the castle --- */
+
+/* (in full screen, the dashboard only) */
+:root:fullscreen ui5-shellbar,
+:root:fullscreen .castle-give {
+  display: none;
+}
+
+.reconnect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.reconnect ui5-message-strip {
+  flex: 1;
+  min-width: 15rem;
+}
+
+.castle {
+  position: relative;
+  min-height: calc(100vh - 3.25rem);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: #f4e9c8;
+  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 196, 92, 0.18), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(0, 0, 0, 0.35) 46px 48px),
+    repeating-linear-gradient(90deg, transparent 0 94px, rgba(0, 0, 0, 0.22) 94px 96px),
+    linear-gradient(180deg, #3a3550 0%, #24203a 55%, #171425 100%);
+  overflow: hidden;
+}
+
+:root:fullscreen .castle {
+  min-height: 100vh;
+}
+
+.castle-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.castle-title {
+  margin: 0;
+  font-family: "Cinzel Decorative", Georgia, serif;
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  background: linear-gradient(180deg, #fff1b8 0%, #f6d27a 45%, #b98a2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+
+.castle-season {
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  color: #e8d9ae;
+}
+
+.castle-buttons {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+}
+
+.castle-buttons ui5-button {
+  color: #f6d27a;
+}
+
+.torch {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  animation: flicker 1.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px rgba(255, 160, 40, 0.8));
+}
+
+.torch:last-of-type {
+  animation-delay: 0.7s;
+}
+
+@keyframes flicker {
+  0% { transform: scale(1) rotate(-2deg); opacity: 0.9; }
+  50% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+  100% { transform: scale(0.96) rotate(-1deg); opacity: 0.85; }
+}
+
+.castle-hall {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.banners {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.banner-pole {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.banner-rod {
+  width: 100%;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(180deg, #f6d27a, #8a6420);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.banner {
+  width: 88%;
+  padding: 0.75rem 0.5rem 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  color: #fff;
+  background:
+    linear-gradient(90deg, var(--house-second) 0 6%, transparent 6% 94%, var(--house-second) 94%),
+    linear-gradient(180deg, var(--house-main), color-mix(in srgb, var(--house-main) 65%, black));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 2rem), 0 100%);
+  box-shadow: inset 0 0 1.5rem rgba(0, 0, 0, 0.35);
+}
+
+.banner-rank {
+  font-size: 1.75rem;
+  line-height: 1;
+  min-height: 1.75rem;
+  font-weight: bold;
+}
+
+.banner-crest {
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  line-height: 1.1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+
+.banner-name {
+  font-family: "Cinzel Decorative", Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.banner-motto {
+  font-style: italic;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.banner-points {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: bold;
+  color: #fff1b8;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.banner-mascot {
+  font-size: 1.75rem;
+}
+
+.hourglass {
+  position: relative;
+  width: min(7.5rem, 70%);
+  aspect-ratio: 100 / 160;
+}
+
+.hourglass svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+
+.hourglass-glass {
+  fill: rgba(220, 235, 255, 0.18);
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1.5;
+}
+
+.hourglass-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 3;
+  stroke-dasharray: 30 300;
+  stroke-dashoffset: -8;
+}
+
+.hourglass-gems {
+  transition: transform 1.5s ease-out;
+}
+
+.hourglass-frame {
+  fill: #c9a24a;
+  stroke: #6b4a1b;
+  stroke-width: 1;
+}
+
+.hourglass-post {
+  fill: #8a6420;
+}
+
+.drops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.drop {
+  position: absolute;
+  top: 46%;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: -0.275rem;
+  transform: rotate(45deg);
+  background: var(--house-main);
+  border: 1px solid var(--house-second);
+  box-shadow: 0 0 6px #fff;
+  opacity: 0;
+  animation: drop 1.4s ease-in forwards;
+}
+
+@keyframes drop {
+  0% { top: 46%; opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: var(--land); opacity: 0; }
+}
+
+.castle-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.parchment {
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  color: #3b2a14;
+  background:
+    radial-gradient(ellipse at center, #f8efd6 0%, #ecdcb0 75%, #d9c18a 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 0 2rem rgba(120, 80, 20, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.parchment h2 {
+  margin: 0;
+  font-family: "Cinzel Decorative", Georgia, serif;
+  font-size: 1.25rem;
+  color: #6b3f12;
+}
+
+.parchment-empty {
+  font-style: italic;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.progress-avatar {
+  font-size: 2.5rem;
+  line-height: 1;
+  width: 3.25rem;
+  height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid var(--house-main, #8a6420);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.progress-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.progress-name {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.progress-bar {
+  height: 0.9rem;
+  border-radius: 0.45rem;
+  background: rgba(90, 60, 20, 0.2);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 0.45rem;
+  background: linear-gradient(90deg, #f6d27a, #d49a2a);
+  transition: width 1.5s ease-out;
+}
+
+.progress-next {
+  font-size: 0.95rem;
+}
+
+.good-action {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.good-action-icon {
+  font-size: 1.75rem;
+}
+
+.good-action-main {
+  flex: 1;
+}
+
+.good-action-when {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.good-action-points {
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #2f7a2f;
+}
+
+.celebrations {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.celebration {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  animation: fade-in 0.4s ease-out;
+}
+
+.celebration.special {
+  background: rgba(10, 8, 20, 0.55);
+}
+
+.celebration-card {
+  max-width: min(36rem, 90vw);
+  padding: 1.5rem 2rem;
+  border-radius: 1rem;
+  border: 3px solid #f6d27a;
+  background: linear-gradient(180deg, #3a3550, #1d1a2b);
+  color: #fff1b8;
+  box-shadow: 0 0 3rem rgba(246, 210, 122, 0.6);
+  text-align: center;
+  font-family: Georgia, serif;
+  animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.celebration-icon {
+  font-size: 4rem;
+  line-height: 1.2;
+}
+
+.celebration-text {
+  font-size: clamp(1.25rem, 3.5vw, 2rem);
+  font-weight: bold;
+}
+
+.special .celebration-icon {
+  font-size: 6rem;
+  animation: wiggle 0.8s ease-in-out infinite alternate;
+}
+
+.confetti span {
+  position: absolute;
+  top: -1rem;
+  width: 0.6rem;
+  height: 1rem;
+  border-radius: 0.15rem;
+  animation: confetti 3s linear infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes pop {
+  from { transform: scale(0.3); opacity: 0; }
+}
+
+@keyframes wiggle {
+  from { transform: rotate(-8deg) scale(1); }
+  to { transform: rotate(8deg) scale(1.1); }
+}
+
+@keyframes confetti {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+
+/* (on phones, the buttons above the title) */
+@media (max-width: 40rem) {
+  .castle-header {
+    padding-top: 2rem;
+  }
+
+  .torch {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .torch,
+  .special .celebration-icon,
+  .confetti {
+    animation: none;
+    display: none;
+  }
+
+  .hourglass-gems,
+  .progress-fill {
+    transition: none;
+  }
 }
