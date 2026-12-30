@@ -41,12 +41,7 @@ final class Database(sheets: GoogleSheets, val spreadsheetId: String)(using Exec
   def save[A](table: Table[A], element: A): Future[Unit] =
     sheets.read(spreadsheetId, Table.range(table.sheet, "A:A")).flatMap { rows =>
       rows.indexWhere(_.headOption.exists(_.trim == table.id(element))) match {
-        case -1 =>
-          sheets.append(
-            spreadsheetId,
-            Table.range(table.sheet, s"A:${table.lastColumn}"),
-            List(table.toRow(element))
-          )
+        case -1 => append(table, List(element))
         case index =>
           sheets.write(
             spreadsheetId,
@@ -55,6 +50,14 @@ final class Database(sheets: GoogleSheets, val spreadsheetId: String)(using Exec
           )
       }
     }
+
+  /** Writes new elements after the last row (e.g. the operations, whose ids are new). */
+  def append[A](table: Table[A], elements: List[A]): Future[Unit] =
+    sheets.append(
+      spreadsheetId,
+      Table.range(table.sheet, s"A:${table.lastColumn}"),
+      elements.map(table.toRow)
+    )
 
   def saveSettings(settings: Settings): Future[Unit] =
     sheets.write(

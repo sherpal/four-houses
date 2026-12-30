@@ -182,3 +182,126 @@ ui5-busy-indicator {
 ui5-busy-indicator > * {
   width: 100%;
 }
+
+/* --- Giving points --- */
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.given-by {
+  justify-content: space-between;
+  color: var(--sapContent_LabelColor);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 0.5rem;
+}
+
+.tiles-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 6.5rem;
+  padding: 0.5rem;
+  border: 2px solid var(--house-main, var(--sapButton_BorderColor));
+  border-radius: 0.75rem;
+  background: var(--sapButton_Background);
+  color: var(--sapButton_TextColor);
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tile:hover:not(:disabled) {
+  background: var(--sapButton_Hover_Background);
+}
+
+.tile:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tile.selected {
+  border-width: 4px;
+  background: color-mix(in srgb, var(--house-main, var(--sapButton_Selected_Background)) 25%, var(--sapButton_Background));
+  font-weight: bold;
+}
+
+.tile-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.tile-points {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.gain {
+  color: var(--sapPositiveTextColor);
+}
+
+.loss {
+  color: var(--sapNegativeTextColor);
+}
+
+.house-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.house-chip {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--house-main);
+  border-radius: 2rem;
+  background: var(--sapButton_Background);
+  color: var(--sapButton_TextColor);
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.house-chip.selected {
+  background: var(--house-main);
+  color: white;
+  font-weight: bold;
+}
+
+.kind {
+  align-self: flex-start;
+}
+
+.hint {
+  color: var(--sapContent_LabelColor);
+}
+
+.give-who,
+.give-what {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+}
+
+.give-points {
+  font-size: 3rem;
+  font-weight: bold;
+  text-align: center;
+}

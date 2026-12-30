@@ -64,6 +64,40 @@ trait I18n {
   def noSeason: String
   def daysLeft(days: Int): String
 
+  // --- Giving points ---
+
+  def givePoints: String
+  def whoGives: String
+  def whoGivesExplanation: String
+  def noParents: String
+  def noBeneficiaries: String
+  def givenBy(parent: String): String
+  def change: String
+  def forWhom: String
+  def orAHouse: String
+  def giveMode: String
+  def removeMode: String
+  def chooseFirst: String
+  def mostUsed: String
+  def freePoints: String
+  def otherPoints: String
+  def noActions: String
+  def reason: String
+  def comment: String
+  def validate: String
+
+  /** The reason of free points (when the parent typed none). */
+  def freeReason(kind: ActionKind): String
+
+  /** The members already got the action as often as its maximal frequency allows. */
+  def tooOften(members: List[String], frequency: Frequency): String
+
+  /** "+5 pour Ézéchiel et Jonas" */
+  def pointsGiven(points: Int, to: List[String]): String
+
+  /** "Ézéchiel, Jonas et Timothée" */
+  def and(names: List[String]): String
+
   // --- The parents' area ---
 
   def parentArea: String

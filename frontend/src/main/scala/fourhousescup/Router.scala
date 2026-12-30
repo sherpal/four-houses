@@ -6,6 +6,7 @@ import org.scalajs.dom
 /** The pages of the app, in the hash of the URL (so that the browser's back button works). */
 enum Route(val hash: String) {
   case Home extends Route("")
+  case Points extends Route("#/points")
   case Settings extends Route("#/reglages")
 }
 

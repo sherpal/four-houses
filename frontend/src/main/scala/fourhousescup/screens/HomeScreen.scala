@@ -3,10 +3,10 @@ package fourhousescup.screens
 import java.time.temporal.ChronoUnit
 
 import be.doeraene.webcomponents.ui5.*
-import be.doeraene.webcomponents.ui5.configkeys.MessageStripDesign
+import be.doeraene.webcomponents.ui5.configkeys.{ButtonDesign, IconName, MessageStripDesign}
 import com.raquo.laminar.api.L.*
 
-import fourhousescup.Clock
+import fourhousescup.{Clock, Route, Router}
 import fourhousescup.storage.FamilyStore
 import models.{Family, Scores, Season}
 import services.i18n.I18n
@@ -21,6 +21,15 @@ object HomeScreen {
 
     div(
       className := "content",
+      div(
+        className := "row",
+        Button(
+          _.design := ButtonDesign.Emphasized,
+          _.icon := IconName.`add-favorite`,
+          i18n.givePoints,
+          _.events.onClick --> (_ => Router.go(Route.Points))
+        )
+      ),
       child <-- store.family.map(family =>
         Scores.seasonOf(family.seasons, Clock.today()) match {
           case None =>

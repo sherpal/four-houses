@@ -43,6 +43,7 @@ object MainScreen {
           div(
             child <-- Router.page.map {
               case Route.Home => HomeScreen(store)
+              case Route.Points => ParentArea(store)(PointsScreen(store))
               case Route.Settings => SettingsScreen(store, changeSpreadsheet)
             }
           )

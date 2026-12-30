@@ -14,8 +14,10 @@ format is a header row, then a row per element, its id first. The scores are not
 computed from the operations (`models.Scores`).
 
 For now, the app has the settings of the family (houses, members, catalogue of actions, rewards,
-rules and parental PIN), and a home page with the ranking of the houses in the current season. Next
-come giving points, the history, the dashboard, the seasons and the rewards.
+rules and parental PIN), giving and taking points (`#/points`: who, which action or how many free
+points, then validate; each device asks once which parent uses it, kept in its local storage), and
+a home page with the ranking of the houses in the current season. Next come the history, the
+dashboard, the seasons and the rewards.
 
 ## Run locally
 

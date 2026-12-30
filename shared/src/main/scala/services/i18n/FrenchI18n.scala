@@ -67,6 +67,49 @@ object FrenchI18n extends I18n {
     case _ => s"Encore $days jours avant la remise de la coupe"
   }
 
+  // --- Giving points ---
+
+  override def givePoints: String = "Donner des points"
+  override def whoGives: String   = "Qui donne les points sur cet appareil ?"
+  override def whoGivesExplanation: String =
+    "Choisi une seule fois sur cet appareil : chaque attribution garde le nom du parent qui l'a faite."
+  override def noParents: String =
+    "Ajoutez d'abord les parents dans les réglages (onglet Membres, profil Parent)."
+  override def noBeneficiaries: String =
+    "Ajoutez d'abord les enfants dans les réglages (onglet Membres)."
+  override def givenBy(parent: String): String = s"Points donnés par $parent"
+  override def change: String                  = "Changer"
+  override def forWhom: String                 = "Pour qui ?"
+  override def orAHouse: String                = "Ou directement à une maison (exceptionnel) :"
+  override def giveMode: String                = "Attribuer"
+  override def removeMode: String              = "Retirer"
+  override def chooseFirst: String             = "Choisissez d'abord pour qui."
+  override def mostUsed: String                = "Les plus utilisées"
+  override def freePoints: String              = "Points libres"
+  override def otherPoints: String             = "Autre"
+  override def noActions: String =
+    "Aucune action du catalogue n'est permise pour tous les membres choisis."
+  override def reason: String   = "Motif"
+  override def comment: String  = "Commentaire (facultatif)"
+  override def validate: String = "Valider"
+
+  override def freeReason(kind: ActionKind): String = kind match {
+    case ActionKind.Gain => "Points libres"
+    case ActionKind.Loss => "Retrait libre"
+  }
+
+  override def tooOften(members: List[String], frequency: Frequency): String =
+    s"Limite atteinte pour ${and(members)} (${this.frequency(Some(frequency)).toLowerCase}) : vous pouvez valider quand même."
+
+  override def pointsGiven(points: Int, to: List[String]): String =
+    s"${signedPoints(points)} pour ${and(to)}"
+
+  override def and(names: List[String]): String = names match {
+    case Nil => ""
+    case List(name) => name
+    case _ => s"${names.init.mkString(", ")} et ${names.last}"
+  }
+
   // --- The parents' area ---
 
   override def parentArea: String = "Espace des parents"
