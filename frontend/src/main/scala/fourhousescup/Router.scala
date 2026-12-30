@@ -7,6 +7,7 @@ import org.scalajs.dom
 enum Route(val hash: String) {
   case Home extends Route("")
   case Points extends Route("#/points")
+  case History extends Route("#/historique")
   case Settings extends Route("#/reglages")
 }
 

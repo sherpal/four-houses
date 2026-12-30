@@ -81,11 +81,11 @@ final class Fields[A](draft: Var[A]) {
     )
 
   /** One of the `options` (a value and its text). */
-  def select[B](label: String, options: List[(B, String)])(
+  def select[B](label: String, options: List[(B, String)], required: Boolean = true)(
       get: A => B,
       set: (A, B) => A
   ): HtmlElement =
-    labelled(label, required = true)(
+    labelled(label, required)(
       Select(
         _.value := options.indexWhere(_._1 == get(draft.now())).toString,
         options.zipWithIndex.map { case ((_, text), index) =>

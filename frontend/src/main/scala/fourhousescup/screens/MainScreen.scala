@@ -44,6 +44,7 @@ object MainScreen {
             child <-- Router.page.map {
               case Route.Home => HomeScreen(store)
               case Route.Points => ParentArea(store)(PointsScreen(store))
+              case Route.History => ParentArea(store)(HistoryScreen(store))
               case Route.Settings => SettingsScreen(store, changeSpreadsheet)
             }
           )

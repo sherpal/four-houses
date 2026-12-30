@@ -43,6 +43,12 @@ final class FamilyStore(val database: Database, initial: Family)(using Execution
   def save[A](table: Table[A], element: A): Future[Unit] =
     database.save(table, element).map(_ => current.update(table.upsert(_, element)))
 
+  /** Writes the elements (see [[Database.saveAll]]), then shows them. */
+  def saveAll[A](table: Table[A], elements: List[A]): Future[Unit] =
+    database
+      .saveAll(table, elements)
+      .map(_ => current.update(family => elements.foldLeft(family)(table.upsert)))
+
   /** Writes new elements (see [[Database.append]]), then shows them. */
   def add[A](table: Table[A], elements: List[A]): Future[Unit] =
     database

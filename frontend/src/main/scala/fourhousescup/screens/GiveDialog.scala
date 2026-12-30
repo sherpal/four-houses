@@ -17,9 +17,11 @@ import services.i18n.I18n
 
 /** The confirmation of points to give (or take), with an optional comment, and the number of points
   * and the reason for free points. The validation writes the operations (once, even when tapped
-  * twice), then shows a toast and tells `done`.
+  * twice), then tells `done` (see [[UndoBar]]).
   */
-final class GiveDialog(store: FamilyStore, done: Observer[Unit])(using ExecutionContext) {
+final class GiveDialog(store: FamilyStore, done: Observer[UndoBar.Given])(using
+    ExecutionContext
+) {
   import GiveDialog.Draft
 
   private def i18n: I18n = I18n.current
@@ -27,7 +29,6 @@ final class GiveDialog(store: FamilyStore, done: Observer[Unit])(using Execution
   private val editing = Var(Option.empty[Var[Draft]])
   private val busy    = Var(false)
   private val error   = Var(Option.empty[String])
-  private val saved   = EventBus[String]()
 
   /** Opens the dialog for `points` (positive: the `kind` says whether they are given or taken). */
   def open(target: Target, kind: ActionKind, action: Option[Action], points: Int): Unit = {
@@ -62,9 +63,12 @@ final class GiveDialog(store: FamilyStore, done: Observer[Unit])(using Execution
           result match {
             case Success(_) =>
               editing.set(None)
-              saved
-                .emit(i18n.pointsGiven(draft.signedPoints, GiveDialog.names(family, draft.target)))
-              done.onNext(())
+              done.onNext(
+                UndoBar.Given(
+                  i18n.pointsGiven(draft.signedPoints, GiveDialog.names(family, draft.target)),
+                  operations
+                )
+              )
             case Failure(_: GoogleAuth.NotSignedIn) => editing.set(None)
             case Failure(failure) => error.set(Some(i18n.somethingFailed(failure.getMessage)))
           }
@@ -97,8 +101,7 @@ final class GiveDialog(store: FamilyStore, done: Observer[Unit])(using Execution
           _.events.onClick --> (_ => editing.now().foreach(draft => validate(draft.now())))
         )
       )
-    ),
-    Toast(_.showFromTextEvents(saved.events))
+    )
   )
 
   private def form(draft: Var[Draft]): HtmlElement = {

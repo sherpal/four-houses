@@ -38,17 +38,30 @@ final class Database(sheets: GoogleSheets, val spreadsheetId: String)(using Exec
   /** Writes the element over the row with its id (looked for now: the parents may have moved the
     * rows), or after the last row.
     */
-  def save[A](table: Table[A], element: A): Future[Unit] =
+  def save[A](table: Table[A], element: A): Future[Unit] = saveAll(table, List(element))
+
+  /** Writes the elements over the rows with their ids, or after the last row (see [[save]]). */
+  def saveAll[A](table: Table[A], elements: List[A]): Future[Unit] =
     sheets.read(spreadsheetId, Table.range(table.sheet, "A:A")).flatMap { rows =>
-      rows.indexWhere(_.headOption.exists(_.trim == table.id(element))) match {
-        case -1 => append(table, List(element))
-        case index =>
-          sheets.write(
-            spreadsheetId,
-            Table.range(table.sheet, s"A${index + 1}"),
-            List(table.toRow(element))
-          )
-      }
+      val ids = rows.map(_.headOption.map(_.trim))
+      val (found, missing) = elements.partitionMap(element =>
+        ids.indexOf(Some(table.id(element))) match {
+          case -1 => Right(element)
+          case index => Left(index -> element)
+        }
+      )
+      for {
+        _ <-
+          if found.isEmpty then Future.unit
+          else
+            sheets.writeAll(
+              spreadsheetId,
+              found.map((index, element) =>
+                Table.range(table.sheet, s"A${index + 1}") -> List(table.toRow(element))
+              )
+            )
+        _ <- if missing.isEmpty then Future.unit else append(table, missing)
+      } yield ()
     }
 
   /** Writes new elements after the last row (e.g. the operations, whose ids are new). */

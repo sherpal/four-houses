@@ -1,5 +1,7 @@
 package services.i18n
 
+import java.time.{LocalDate, LocalDateTime}
+
 import models.{ActionKind, Frequency, Period, Profile}
 
 object FrenchI18n extends I18n {
@@ -109,6 +111,53 @@ object FrenchI18n extends I18n {
     case List(name) => name
     case _ => s"${names.init.mkString(", ")} et ${names.last}"
   }
+
+  // --- The history ---
+
+  override def history: String                  = "Historique"
+  override def whose: String                    = "Pour"
+  override def season: String                   = "Saison"
+  override def allSeasons: String               = "Toutes les saisons"
+  override def allKinds: String                 = "Attributions et retraits"
+  override def gains: String                    = "Attributions"
+  override def losses: String                   = "Retraits"
+  override def showCancelled: String            = "Afficher les opérations annulées"
+  override def restore: String                  = "Rétablir"
+  override def close: String                    = "Fermer"
+  override def noOperations: String             = "Aucune opération."
+  override def showMore: String                 = "Afficher plus"
+  override def directlyToHouse: String          = "directement à la maison"
+  override def notForHouse: String              = "sans compter pour la maison"
+  override def byParent(parent: String): String = s"par $parent"
+  override def undone(points: String): String   = s"Annulé : $points"
+
+  override def cancelledOn(at: LocalDateTime, by: String): String =
+    f"Annulée le ${at.getDayOfMonth}%02d/${at.getMonthValue}%02d à ${time(at)} par $by"
+
+  private val days =
+    Vector("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche")
+
+  private val months = Vector(
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre"
+  )
+
+  override def month(month: Int): String = months(month - 1)
+
+  override def day(date: LocalDate): String =
+    s"${days(date.getDayOfWeek.getValue - 1)} ${date.getDayOfMonth} ${month(date.getMonthValue)} ${date.getYear}"
+
+  override def time(at: LocalDateTime): String = f"${at.getHour}%02d:${at.getMinute}%02d"
 
   // --- The parents' area ---
 

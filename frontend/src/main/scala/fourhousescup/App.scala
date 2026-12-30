@@ -56,6 +56,11 @@ object App {
                   _.events.onClick --> (_ => Router.go(Route.Points))
                 ),
                 ShellBar.item(
+                  _.icon := IconName.history,
+                  _.text := i18n.history,
+                  _.events.onClick --> (_ => Router.go(Route.History))
+                ),
+                ShellBar.item(
                   _.icon := IconName.settings,
                   _.text := i18n.settings,
                   _.events.onClick --> (_ => Router.go(Route.Settings))

@@ -3,22 +3,17 @@ package fourhousescup.screens
 import scala.concurrent.ExecutionContext
 
 import be.doeraene.webcomponents.ui5.*
-import be.doeraene.webcomponents.ui5.configkeys.{
-  ButtonDesign,
-  IconName,
-  MessageStripDesign,
-  TitleLevel
-}
+import be.doeraene.webcomponents.ui5.configkeys.{ButtonDesign, MessageStripDesign, TitleLevel}
 import com.raquo.laminar.api.L.*
 
 import fourhousescup.storage.FamilyStore
-import fourhousescup.{Route, Router}
 import models.Giving.Target
 import models.{Action, ActionKind, Family, Giving, Member}
 import services.i18n.I18n
 
 /** Giving (or taking) points, in three taps for an action of the catalogue: who, which action, then
-  * validate (see [[GiveDialog]]). The parent giving them is the one of the device, asked once.
+  * validate (see [[GiveDialog]]). The parent giving them is the one of the device (see
+  * [[ParentChoice]]).
   */
 object PointsScreen {
 
@@ -32,55 +27,20 @@ object PointsScreen {
       className := "content",
       // (the points other devices gave, for the frequencies and the favourites)
       onMountCallback(_ => store.reload()),
-      child <-- store.parent.map(_.isDefined).distinct.map {
-        case false => whoGives(store)
-        case true => giving(store)
-      }
-    )
-
-  /** The choice of the parent using this device. */
-  private def whoGives(store: FamilyStore): HtmlElement =
-    Card(
-      _.slots.header := Card.header(_.titleText := i18n.whoGives),
-      div(
-        className := "card-content",
-        Text(i18n.whoGivesExplanation),
-        children <-- store.family.map(FamilyStore.parents).map {
-          case Nil =>
-            List(
-              MessageStrip(
-                _.design := MessageStripDesign.Information,
-                _.hideCloseButton := true,
-                i18n.noParents
-              ),
-              div(
-                className := "row",
-                Button(
-                  _.icon := IconName.settings,
-                  i18n.settings,
-                  _.events.onClick --> (_ => Router.go(Route.Settings))
-                )
-              )
-            )
-          case parents =>
-            List(
-              div(
-                className := "tiles",
-                parents.map(parent =>
-                  tile(parent.avatar, parent.firstName)(
-                    onClick --> (_ => store.chooseParent(Some(parent.id)))
-                  )
-                )
-              )
-            )
-        }
-      )
+      ParentChoice(store)(giving(store))
     )
 
   private def giving(store: FamilyStore)(using ExecutionContext): HtmlElement = {
-    val target = Var[Target](Target.Members(Nil))
-    val kind   = Var(ActionKind.Gain)
-    val dialog = GiveDialog(store, done = target.writer.contramap(_ => Target.Members(Nil)))
+    val target    = Var[Target](Target.Members(Nil))
+    val kind      = Var(ActionKind.Gain)
+    val lastGiven = Var(Option.empty[UndoBar.Given])
+    val dialog = GiveDialog(
+      store,
+      done = Observer { done =>
+        target.set(Target.Members(Nil))
+        lastGiven.set(Some(done))
+      }
+    )
 
     val chosen: Signal[Boolean] = target.signal.map {
       case Target.Members(members) => members.nonEmpty
@@ -181,7 +141,8 @@ object PointsScreen {
       children <-- store.family
         .combineWith(kind.signal, target.signal)
         .map((family, kind, target) => actions(family, kind, target, give)),
-      dialog.element
+      dialog.element,
+      UndoBar(store, lastGiven)
     )
   }
 
@@ -256,7 +217,7 @@ object PointsScreen {
   }
 
   /** A big button, for the fingers (and with a big emoji, for those who cannot read yet). */
-  private def tile(icon: String, text: String, points: Option[Int] = None)(
+  private[screens] def tile(icon: String, text: String, points: Option[Int] = None)(
       modifiers: Modifier[HtmlElement]*
   ): HtmlElement =
     button(

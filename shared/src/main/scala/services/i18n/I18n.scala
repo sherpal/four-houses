@@ -1,5 +1,7 @@
 package services.i18n
 
+import java.time.{LocalDate, LocalDateTime}
+
 import models.{ActionKind, Frequency, Profile}
 
 /** The texts of the UI, in one language (one implementation per language: only French, for now).
@@ -97,6 +99,37 @@ trait I18n {
 
   /** "Ézéchiel, Jonas et Timothée" */
   def and(names: List[String]): String
+
+  // --- The history ---
+
+  def history: String
+  def whose: String
+  def season: String
+  def allSeasons: String
+  def allKinds: String
+  def gains: String
+  def losses: String
+  def showCancelled: String
+  def restore: String
+  def close: String
+  def noOperations: String
+  def showMore: String
+  def directlyToHouse: String
+  def notForHouse: String
+  def byParent(parent: String): String
+
+  /** The points just given (see [[pointsGiven]]) were cancelled. */
+  def undone(points: String): String
+  def cancelledOn(at: LocalDateTime, by: String): String
+
+  /** "janvier" for 1 */
+  def month(month: Int): String
+
+  /** "Mercredi 30 décembre 2026" */
+  def day(date: LocalDate): String
+
+  /** "19:03" */
+  def time(at: LocalDateTime): String
 
   // --- The parents' area ---
 
