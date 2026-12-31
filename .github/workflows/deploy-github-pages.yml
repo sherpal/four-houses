@@ -1,19 +1,12 @@
 name: Deploy to GitHub Pages
 
-# The repository's Pages must be built by "GitHub Actions" (Settings > Pages > Source)
+# Pushes the built app to sherpal/four-houses-rewards, whose GitHub Pages serve it (Settings >
+# Pages > Source: "Deploy from a branch", main, root). The secret API_TOKEN_GITHUB is a token
+# allowed to push there.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   build:
@@ -43,16 +36,14 @@ jobs:
       - name: Build the app
         run: sbt buildFrontend
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Push to four-houses-rewards
+        uses: cpina/github-action-push-to-another-repository@main
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
         with:
-          path: frontend/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          source-directory: frontend/dist/
+          destination-github-username: 'sherpal'
+          destination-repository-name: 'four-houses-rewards'
+          user-email: antoine.doeraene@gmail.com
+          commit-message: See ORIGIN_COMMIT from $GITHUB_REF
+          target-branch: main

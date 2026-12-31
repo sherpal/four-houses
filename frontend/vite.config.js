@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite'
 
-// Served by GitHub Pages at https://<user>.github.io/FourHousesCup/ (and at
-// http://localhost:3000/FourHousesCup/ by `npm run dev`)
+// Served by GitHub Pages at https://<user>.github.io/four-houses-rewards/ (and at
+// http://localhost:3000/four-houses-rewards/ by `npm run dev`)
 export default defineConfig({
-  base: '/FourHousesCup/',
+  base: '/four-houses-rewards/',
   publicDir: './public',
   server: {
     port: 3000,

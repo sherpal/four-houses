@@ -46,7 +46,7 @@ and, in another terminal, start Vite:
 cd frontend && npm install && npm run dev
 ```
 
-The app is at http://localhost:3000/FourHousesCup/. To build it as GitHub Pages serves it (in
+The app is at http://localhost:3000/four-houses-rewards/. To build it as GitHub Pages serves it (in
 `frontend/dist`): `sbt buildFrontend`.
 
 ## Google Sheets
@@ -72,10 +72,16 @@ signs in again, in a click). It needs an OAuth client of type "Web application",
 
 ## GitHub Pages
 
-`.github/workflows/deploy-github-pages.yml` builds the app and deploys it at each push on `main`,
-at `https://<your GitHub user>.github.io/FourHousesCup/` (the path is Vite's `base`, in
-`frontend/vite.config.js`: change it if the repository has another name). In the repository's
-settings, Pages must be built by "GitHub Actions".
+`.github/workflows/deploy-github-pages.yml` builds the app at each push on `main`, and pushes it
+(`frontend/dist`) to the repository `four-houses-rewards`, whose Pages serve it at
+`https://<your GitHub user>.github.io/four-houses-rewards/` (the path is Vite's `base`, in
+`frontend/vite.config.js`: change it if that repository has another name). Once:
+
+1. Create the repository `four-houses-rewards` on GitHub, with a first commit on `main` (a README).
+2. In its settings, Pages: "Deploy from a branch", `main`, `/ (root)`.
+3. Create a token allowed to push to it (a fine-grained personal access token, with "Contents:
+   Read and write" on that repository), and add it to this repository's secrets (Settings >
+   Secrets and variables > Actions) as `API_TOKEN_GITHUB`.
 
 ## Sub-projects
 
