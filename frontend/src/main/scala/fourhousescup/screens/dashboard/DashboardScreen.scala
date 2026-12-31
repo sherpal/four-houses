@@ -296,8 +296,7 @@ object DashboardScreen {
   ): HtmlElement =
     div(
       className := "banner-pole",
-      styleProp("--house-main") := house.mainColour,
-      styleProp("--house-second") := house.secondColour,
+      styleProp("--house-main") := house.colour,
       div(className := "banner-rod"),
       div(
         className := "banner",
@@ -338,8 +337,7 @@ object DashboardScreen {
             )
           )
         ),
-        div(className := "banner-points", Counter(points)),
-        Option.when(house.mascot.nonEmpty)(div(className := "banner-mascot", house.mascot))
+        div(className := "banner-points", Counter(points))
       )
     )
 
@@ -350,7 +348,7 @@ object DashboardScreen {
 
     div(
       className := "progress",
-      house.map(house => styleProp("--house-main") := house.mainColour),
+      house.map(house => styleProp("--house-main") := house.colour),
       onClick --> (_ => Router.go(Route.Rewards(Some(member.id)))),
       div(className := "progress-avatar", member.avatar),
       div(

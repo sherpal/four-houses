@@ -3,8 +3,9 @@ package models.sheets
 import models.*
 
 /** The sheets of the spreadsheet. Their names, headers and values are in French (for the parents
-  * who look at the spreadsheet), and are its format: changing them breaks the existing
-  * spreadsheets. Columns can be added at the end (the rows written before just miss them).
+  * who look at the spreadsheet), and are its format. Columns can be added at the end (the rows
+  * written before just miss them); any other change needs a [[Migration]], that updates the
+  * existing spreadsheets.
   */
 object Tables {
 
@@ -13,10 +14,8 @@ object Tables {
     val headers = List(
       "Id",
       "Nom",
-      "Couleur principale",
-      "Couleur secondaire",
+      "Couleur",
       "Blason",
-      "Mascotte",
       "Devise",
       "Active"
     )
@@ -26,10 +25,8 @@ object Tables {
     def toRow(house: House): List[String] = List(
       house.id,
       house.name,
-      house.mainColour,
-      house.secondColour,
+      house.colour,
       house.crest,
-      house.mascot,
       house.motto,
       Cells.boolean(house.active)
     )
@@ -44,9 +41,7 @@ object Tables {
         cells.string(2),
         cells.string(3),
         cells.string(4),
-        cells.string(5),
-        cells.string(6),
-        cells.boolean(7, default = true)
+        cells.boolean(5, default = true)
       )
 
     def in(family: Family): List[House] = family.houses
@@ -384,7 +379,9 @@ object Tables {
   /** The tables, in the order of the sheets. */
   val all: List[Table[?]] = List(houses, members, actions, rewards, seasons, operations, unlocks)
 
-  /** The settings: a row per setting (its name, its value). */
+  /** The settings: a row per setting (its name, its value), and the version of the spreadsheet's
+    * format (see [[Migrations]]), written by the app only.
+    */
   object settings {
     val sheet                = "Paramètres"
     val headers              = List("Paramètre", "Valeur")
@@ -392,6 +389,7 @@ object Tables {
     private val removals     = "Les retraits comptent pour la maison"
     private val negativeOnes = "Scores négatifs permis"
     private val chain        = "Enchaîner les saisons"
+    val versionName          = "Version du tableur"
 
     def toRows(settings: Settings): List[List[String]] = List(
       List(pin, settings.pinHash.getOrElse("")),
@@ -413,6 +411,12 @@ object Tables {
         values.get(chain).fold(Settings.default.chainSeasons)(_.boolean(1, default = true))
       )
     }
+
+    /** The version of the spreadsheet's format: 0 for one made before the versions. */
+    def version(rows: List[List[String]]): Int =
+      rows.map(Cells(_)).find(_.string(0) == versionName).flatMap(_.int(1)).getOrElse(0)
+
+    def versionRow(version: Int): List[String] = List(versionName, version.toString)
   }
 
   /** The sheets of a spreadsheet of the app. */

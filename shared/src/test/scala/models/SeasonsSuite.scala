@@ -6,7 +6,7 @@ class SeasonsSuite extends munit.FunSuite {
 
   private def day(month: Int, day: Int, year: Int = 2027) = LocalDate.of(year, month, day)
 
-  private def house(id: String) = House(id, id.capitalize, "", "", "", "", "", active = true)
+  private def house(id: String) = House(id, id.capitalize, "", "", "", active = true)
 
   private def operation(id: String, at: LocalDate, house: String, points: Int) =
     Operation(

@@ -12,10 +12,10 @@ object Defaults {
 
   val houses: List[House] = withIds(
     List(
-      House("", "Lexir", "#6a1b9a", "#ffd54f", crest, "", "", active = true),
-      House("", "Coqûs", "#c62828", "#ffb300", crest, "🐓", "", active = true),
-      House("", "Singe gris", "#546e7a", "#cfd8dc", crest, "🐒", "", active = true),
-      House("", "Maison 4", "#2e7d32", "#a5d6a7", crest, "", "", active = true)
+      House("", "Lexir", "#6a1b9a", crest, "", active = true),
+      House("", "Coqûs", "#c62828", "🐓", "", active = true),
+      House("", "Singe gris", "#546e7a", "🐒", "", active = true),
+      House("", "Maison 4", "#2e7d32", crest, "", active = true)
     )
   )(_.name, (house, id) => house.copy(id = id))
 

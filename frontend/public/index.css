@@ -502,7 +502,7 @@ ui5-busy-indicator > * {
   text-align: center;
   color: #fff;
   background:
-    linear-gradient(90deg, var(--house-second) 0 6%, transparent 6% 94%, var(--house-second) 94%),
+    linear-gradient(90deg, #f6d27a 0 6%, transparent 6% 94%, #f6d27a 94%),
     linear-gradient(180deg, var(--house-main), color-mix(in srgb, var(--house-main) 65%, black));
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 2rem), 0 100%);
   box-shadow: inset 0 0 1.5rem rgba(0, 0, 0, 0.35);
@@ -546,10 +546,6 @@ ui5-busy-indicator > * {
   color: #fff1b8;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
   font-variant-numeric: tabular-nums;
-}
-
-.banner-mascot {
-  font-size: 1.75rem;
 }
 
 .hourglass {
@@ -607,7 +603,7 @@ ui5-busy-indicator > * {
   margin-left: -0.275rem;
   transform: rotate(45deg);
   background: var(--house-main);
-  border: 1px solid var(--house-second);
+  border: 1px solid color-mix(in srgb, var(--house-main) 50%, white);
   box-shadow: 0 0 6px #fff;
   opacity: 0;
   animation: drop 1.4s ease-in forwards;

@@ -4,7 +4,7 @@ import java.time.{LocalDate, LocalDateTime}
 
 class ScoresSuite extends munit.FunSuite {
 
-  private def house(id: String) = House(id, id.capitalize, "", "", "", "", "", active = true)
+  private def house(id: String) = House(id, id.capitalize, "", "", "", active = true)
 
   private def member(id: String, house: String) =
     Member(id, id.capitalize, "", Some(house), None, Profile.Child, rewards = true, active = true)

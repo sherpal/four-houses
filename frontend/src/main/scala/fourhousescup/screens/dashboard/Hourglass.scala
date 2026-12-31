@@ -5,7 +5,7 @@ import com.raquo.laminar.api.L.svg as s
 
 import models.House
 
-/** A house's hourglass, its bottom bulb filled with gems of its colours up to `fill` (from 0 to 1),
+/** A house's hourglass, its bottom bulb filled with gems of its colour up to `fill` (from 0 to 1),
   * with the gems falling into it (see [[DashboardScreen]]) drawn over it.
   */
 object Hourglass {
@@ -34,11 +34,13 @@ object Hourglass {
             s.patternUnits := "userSpaceOnUse",
             s.width := "12",
             s.height := "10",
-            s.rect(s.width := "12", s.height := "10", s.fill := house.secondColour),
-            s.polygon(s.points := "6,0 12,5 6,10 0,5", s.fill := house.mainColour),
+            // (the gems behind, darker)
+            s.rect(s.width := "12", s.height := "10", s.fill := house.colour),
+            s.rect(s.width := "12", s.height := "10", s.fill := "rgba(0,0,0,0.4)"),
+            s.polygon(s.points := "6,0 12,5 6,10 0,5", s.fill := house.colour),
             s.polygon(s.points := "6,1.5 9,5 6,5", s.fill := "rgba(255,255,255,0.55)"),
-            s.polygon(s.points := "0,0 3,0 0,2.5", s.fill := house.mainColour),
-            s.polygon(s.points := "12,10 9,10 12,7.5", s.fill := house.mainColour)
+            s.polygon(s.points := "0,0 3,0 0,2.5", s.fill := house.colour),
+            s.polygon(s.points := "12,10 9,10 12,7.5", s.fill := house.colour)
           ),
           s.clipPathTag(s.idAttr := clip, s.path(s.d := glass))
         ),

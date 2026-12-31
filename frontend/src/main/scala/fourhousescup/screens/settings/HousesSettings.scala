@@ -25,6 +25,8 @@ object HousesSettings {
       "🐻",
       "🐓",
       "🐒",
+      "🦎",
+      "🦈",
       "🦄",
       "⚔️",
       "👑",
@@ -45,11 +47,11 @@ object HousesSettings {
       house =>
         ListEditor.Item(
           s"${house.crest} ${house.name}",
-          List(house.mascot, house.motto).filter(_.nonEmpty).mkString(" · "),
+          house.motto,
           if house.active then "" else i18n.inactive(feminine = true),
           inactive = !house.active
         ),
-      () => House("", "", "#1565c0", "#ffd54f", crests.head, "", "", active = true),
+      () => House("", "", "#1565c0", crests.head, "", active = true),
       (house, family) => house.copy(id = Ids.readable(house.name, family.houses.map(_.id).toSet)),
       draft => {
         val fields = Fields(draft)
@@ -59,18 +61,10 @@ object HousesSettings {
             (house, name) => house.copy(name = name)
           ),
           fields.emoji(i18n.crest, crests)(_.crest, (house, crest) => house.copy(crest = crest)),
-          div(
-            className := "row",
-            fields.colour(i18n.mainColour)(
-              _.mainColour,
-              (house, colour) => house.copy(mainColour = colour)
-            ),
-            fields.colour(i18n.secondColour)(
-              _.secondColour,
-              (house, colour) => house.copy(secondColour = colour)
-            )
+          fields.colour(i18n.colour)(
+            _.colour,
+            (house, colour) => house.copy(colour = colour)
           ),
-          fields.text(i18n.mascot)(_.mascot, (house, mascot) => house.copy(mascot = mascot)),
           fields.text(i18n.motto)(_.motto, (house, motto) => house.copy(motto = motto)),
           fields.switch(i18n.active(feminine = true))(
             _.active,

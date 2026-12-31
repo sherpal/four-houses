@@ -183,7 +183,7 @@ class TablesSuite extends munit.FunSuite {
   }
 
   test("the last column is the letter of the last header") {
-    assertEquals(Tables.houses.lastColumn, 'H')
+    assertEquals(Tables.houses.lastColumn, 'F')
     assertEquals(Tables.operations.lastColumn, 'L')
   }
 }

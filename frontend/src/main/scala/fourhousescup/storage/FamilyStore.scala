@@ -3,6 +3,7 @@ package fourhousescup.storage
 import java.time.LocalDate
 
 import scala.concurrent.{ExecutionContext, Future}
+import scala.util.Failure
 
 import com.raquo.laminar.api.L.*
 
@@ -16,6 +17,16 @@ final class FamilyStore(val database: Database, initial: Family)(using Execution
   private val current = Var(initial)
 
   val family: Signal[Family] = current.signal
+
+  private val outdatedVar = Var(false)
+
+  /** The spreadsheet was migrated by a newer version of the app (see [[Database.OutdatedApp]]): no
+    * more reads or writes, the page must be loaded again.
+    */
+  val outdated: Signal[Boolean] = outdatedVar.signal
+
+  private def guarded[A](task: Future[A]): Future[A] =
+    task.andThen { case Failure(_: Database.OutdatedApp) => outdatedVar.set(true) }
 
   val lock: ParentLock = ParentLock(database.spreadsheetId)
 
@@ -44,28 +55,26 @@ final class FamilyStore(val database: Database, initial: Family)(using Execution
 
   /** Writes the element (see [[Database.save]]), then shows it. */
   def save[A](table: Table[A], element: A): Future[Unit] =
-    database.save(table, element).map(_ => current.update(table.upsert(_, element)))
+    guarded(database.save(table, element)).map(_ => current.update(table.upsert(_, element)))
 
   /** Writes the elements (see [[Database.saveAll]]), then shows them. */
   def saveAll[A](table: Table[A], elements: List[A]): Future[Unit] =
-    database
-      .saveAll(table, elements)
+    guarded(database.saveAll(table, elements))
       .map(_ => current.update(family => elements.foldLeft(family)(table.upsert)))
 
   /** Writes new elements (see [[Database.append]]), then shows them. */
   def add[A](table: Table[A], elements: List[A]): Future[Unit] =
-    database
-      .append(table, elements)
+    guarded(database.append(table, elements))
       .map(_ => current.update(family => elements.foldLeft(family)(table.upsert)))
 
   def saveSettings(settings: Settings): Future[Unit] =
-    database.saveSettings(settings).map(_ => current.update(_.copy(settings = settings)))
+    guarded(database.saveSettings(settings)).map(_ => current.update(_.copy(settings = settings)))
 
   /** Reads the spreadsheet again (e.g. after the parents edited it, or another device wrote), then
     * keeps it up to date (see [[keepUp]]).
     */
   def reload(): Future[Unit] =
-    database.load().map(current.set).flatMap(_ => keepUp(Clock.today()))
+    guarded(database.load()).map(current.set).flatMap(_ => keepUp(Clock.today()))
 
   /** Closes the seasons that ended and starts the next one (see [[Seasons]]), then records the
     * rewards reached (see [[RewardPaths]]): any device does it, the first one to read the

@@ -60,6 +60,10 @@ object FrenchI18n extends I18n {
   override def openSpreadsheet: String    = "Ouvrir le tableur"
   override def changeSpreadsheet: String  = "Changer de tableur"
 
+  override def outdatedApp: String =
+    "Une nouvelle version de l'application a mis à jour le tableur : rechargez la page pour l'utiliser (si ce message revient, réessayez dans quelques minutes)."
+  override def reloadPage: String = "Recharger la page"
+
   override def notOurSpreadsheet(sheet: String): String =
     s"La feuille « $sheet » de ce tableur ne vient pas de l'application (ses colonnes sont différentes) : choisissez un autre tableur, ou renommez cette feuille."
 
@@ -309,13 +313,11 @@ object FrenchI18n extends I18n {
   override def rewardsTab: String = "Récompenses"
   override def rulesTab: String   = "Paramètres"
 
-  override def addHouse: String     = "Ajouter une maison"
-  override def houseName: String    = "Nom"
-  override def crest: String        = "Blason"
-  override def mainColour: String   = "Couleur principale"
-  override def secondColour: String = "Couleur secondaire"
-  override def mascot: String       = "Animal ou mascotte"
-  override def motto: String        = "Devise"
+  override def addHouse: String  = "Ajouter une maison"
+  override def houseName: String = "Nom"
+  override def crest: String     = "Blason"
+  override def colour: String    = "Couleur"
+  override def motto: String     = "Devise"
 
   override def addMember: String    = "Ajouter un membre"
   override def firstName: String    = "Prénom"

@@ -105,7 +105,7 @@ object PointsScreen {
               button(
                 className := "house-chip",
                 tpe := "button",
-                styleProp("--house-main") := house.mainColour,
+                styleProp("--house-main") := house.colour,
                 className("selected") <-- target.signal.map(_ == Target.House(house.id)),
                 s"${house.crest} ${house.name}",
                 onClick --> (_ =>
@@ -235,5 +235,5 @@ object PointsScreen {
     )
 
   private def houseColours(family: Family, house: Option[String]): Modifier[HtmlElement] =
-    family.house(house.getOrElse("")).map(house => styleProp("--house-main") := house.mainColour)
+    family.house(house.getOrElse("")).map(house => styleProp("--house-main") := house.colour)
 }

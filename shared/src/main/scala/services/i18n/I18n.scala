@@ -62,6 +62,8 @@ trait I18n {
 
   /** A sheet of the spreadsheet has the name of one of the app, but other headers. */
   def notOurSpreadsheet(sheet: String): String
+  def outdatedApp: String
+  def reloadPage: String
 
   // --- The home page ---
 
@@ -233,9 +235,7 @@ trait I18n {
   def addHouse: String
   def houseName: String
   def crest: String
-  def mainColour: String
-  def secondColour: String
-  def mascot: String
+  def colour: String
   def motto: String
 
   def addMember: String

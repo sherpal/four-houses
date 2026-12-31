@@ -70,6 +70,18 @@ signs in again, in a click). It needs an OAuth client of type "Web application",
    (`VITE_GOOGLE_CLIENT_ID=…`), and restart Vite. The client ID is not a secret (anyone can read it
    in the page): commit it, GitHub Pages' build needs it. The app does not use the client's secret.
 
+### Changing the spreadsheet's format
+
+The spreadsheet keeps the version of its format (the row `Version du tableur` of `Paramètres`). A
+column added at the end of a sheet needs nothing (the app adds the missing columns and sheets).
+Any other change (a column removed, moved or renamed, values written differently) needs a
+migration, in `shared/src/main/scala/models/sheets/Migrations.scala`: the next version, the sheets
+it rewrites, and how (on their rows, headers included). It must leave a sheet already in the new
+format as it is (two devices may run it at once). When the app opens a spreadsheet of an older
+version, it runs the migrations it misses, before anything else; a spreadsheet of a newer version
+was migrated by a newer app: this one asks to load the page again, and no longer reads or writes it
+(it checks the version before each read and write).
+
 ## GitHub Pages
 
 `.github/workflows/deploy-github-pages.yml` builds the app at each push on `main`, and pushes it

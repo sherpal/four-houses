@@ -42,14 +42,14 @@ object Settings {
     Settings(pinHash = None, removalsCountForHouse = false, negativeScores = false)
 }
 
-/** A house of the cup. Its colours are CSS colours ("#b22222"), its crest an emoji. */
+/** A house of the cup. Its colour is a CSS colour ("#b22222"), its crest an emoji (often its
+  * animal).
+  */
 final case class House(
     id: String,
     name: String,
-    mainColour: String,
-    secondColour: String,
+    colour: String,
     crest: String,
-    mascot: String,
     motto: String,
     active: Boolean
 )
